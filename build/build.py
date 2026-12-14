@@ -10,7 +10,7 @@ Outputs:
   dist/finpilot-app.zip
 """
 import argparse, hashlib, json, os, re, shutil, zipfile
-from PIL import Image, ImageDraw
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ap = argparse.ArgumentParser()
@@ -62,7 +62,7 @@ json.dump({
   "name": "FinPilot", "short_name": "FinPilot",
   "description": "Know what you can spend today. Pilot, your AI money agent, keeps your budget for you.",
   "start_url": "./#home", "scope": "./", "display": "standalone", "orientation": "portrait",
-  "background_color": "#F4F7F6", "theme_color": "#F4F7F6", "lang": "en",
+  "background_color": "#08161C", "theme_color": "#F4F7F6", "lang": "en",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
@@ -89,32 +89,11 @@ self.addEventListener("fetch", e => {
 });
 ''' % ver)
 
-def icon(size, pad_ratio, name, rounded=True):
-    S = size * 4
-    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    # Navy-to-emerald background, drawn as horizontal bands.
-    top, bot = (12, 33, 43), (11, 74, 60)
-    bg = Image.new("RGBA", (S, S))
-    bd = ImageDraw.Draw(bg)
-    for y in range(S):
-        k = y / S
-        bd.line([(0, y), (S, y)], fill=tuple(int(top[i] + (bot[i] - top[i]) * k) for i in range(3)) + (255,))
-    mask = Image.new("L", (S, S), 0)
-    md = ImageDraw.Draw(mask)
-    if rounded: md.rounded_rectangle([0, 0, S - 1, S - 1], radius=int(S * 0.22), fill=255)
-    else: md.rectangle([0, 0, S, S], fill=255)
-    im.paste(bg, (0, 0), mask)
-    p = int(S * pad_ratio); inner = S - 2 * p
-    w = max(2, int(inner * 0.11))
-    pt = lambda x, y: (p + inner * x, p + inner * y)
-    d.line([pt(.12, .74), pt(.4, .46), pt(.56, .62), pt(.88, .3)], fill=(52, 211, 153), width=w, joint="curve")
-    d.line([pt(.64, .28), pt(.89, .28), pt(.89, .53)], fill=(52, 211, 153), width=w, joint="curve")
-    for q in [pt(.12, .74), pt(.88, .3), pt(.64, .28), pt(.89, .53), pt(.89, .28)]:
-        d.ellipse([q[0] - w / 2, q[1] - w / 2, q[0] + w / 2, q[1] + w / 2], fill=(52, 211, 153))
-    im.resize((size, size), Image.LANCZOS).save(os.path.join(inst, name))
-icon(192, .2, "icon-192.png"); icon(512, .2, "icon-512.png")
-icon(512, .28, "icon-maskable-512.png", rounded=False); icon(180, .2, "apple-touch-icon.png", rounded=False)
+# App icon: the chosen "Gold Monogram" (brand/icon-1024.png, drawn by brand/render2.js).
+# Its artwork sits inside the central 80%, so the same image also works as a maskable icon.
+src_icon = Image.open(os.path.join(ROOT, "brand", "icon-1024.png")).convert("RGB")
+for size, name in [(192, "icon-192.png"), (512, "icon-512.png"), (512, "icon-maskable-512.png"), (180, "apple-touch-icon.png")]:
+    src_icon.resize((size, size), Image.LANCZOS).save(os.path.join(inst, name))
 
 zp = os.path.join(out, "finpilot-app.zip")
 with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
