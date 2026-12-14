@@ -51,14 +51,18 @@ open(os.path.join(out, "finpilot.html"), "w", encoding="utf-8").write(single)
 # 2) Installable app: SDK as its own cached file, loaded only when Pilot is opened.
 pwa_meta = base_meta + '''<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=ICONV" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=ICONV">
-<link rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon.png?v=ICONV">
+<link rel="apple-touch-icon" sizes="180x180" href="TOUCHDATA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FinPilot">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 '''
-html = page(pwa_meta.replace("ICONV", ICONV), "")
+# iPhone: the Home Screen icon is embedded in the page itself, so Safari never has to
+# download it separately (a failed download gives the plain grey placeholder icon).
+import base64, io
+_buf = io.BytesIO(); Image.open(os.path.join(ROOT, "brand", "icon-1024.png")).convert("RGB").resize((180, 180), Image.LANCZOS).save(_buf, "PNG")
+touch = "data:image/png;base64," + base64.b64encode(_buf.getvalue()).decode()
+html = page(pwa_meta.replace("ICONV", ICONV).replace("TOUCHDATA", touch), "")
 open(os.path.join(inst, "index.html"), "w", encoding="utf-8").write(html)
 shutil.copyfile(args.sdk, os.path.join(inst, "anthropic-sdk.js"))
 json.dump({
