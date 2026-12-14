@@ -1,0 +1,8 @@
+{
+  "name": "finpilot-sdk-bundle",
+  "private": true,
+  "description": "Bundles the Anthropic SDK into one browser file for the FinPilot app.",
+  "scripts": { "build": "esbuild entry.js --bundle --minify --format=iife --platform=browser --target=es2020 --outfile=dist/anthropic-sdk.js" },
+  "dependencies": { "@anthropic-ai/sdk": "1.20.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}
