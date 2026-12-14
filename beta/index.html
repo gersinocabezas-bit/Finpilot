@@ -1,0 +1,1927 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="FinPilot: know what you can spend today, with Pilot, your AI money agent.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FinPilot">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>FinPilot</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2308161C%22/%3E%3Crect x=%2210%22 y=%2210%22 width=%2244%22 height=%2244%22 rx=%224%22 fill=%22none%22 stroke=%22%23D4B577%22 stroke-width=%221.2%22/%3E%3Ctext x=%2232%22 y=%2245%22 text-anchor=%22middle%22 font-family=%22Georgia,serif%22 font-size=%2234%22 fill=%22%23D4B577%22%3EF%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#F4F7F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#061117" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Cormorant+Garamond:wght@600&display=swap">
+<style>
+/* FinPilot design system. One phone-width column, soft elevated cards, a dark gradient hero,
+   a floating tab bar and Pilot (the AI agent) one tap away. */
+:root {
+  --navy: #0C212B;
+  --emerald: #0B6A50;
+  --mint: #34D399;
+  --bg: #F4F7F6;
+  --surface: #FFFFFF;
+  --surface-2: #EEF3F1;
+  --surface-3: #E3EBE8;
+  --fg: #0C212B;
+  --muted: #5A6E74;
+  --line: #E2EAE7;
+  --accent: #0B6A50;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #E1F3EC;
+  --danger: #C2362C;
+  --danger-soft: #FCE9E7;
+  --warn: #B26A00;
+  --warn-soft: #FFF4DC;
+  --warn-fg: #6B4A00;
+  --violet: #6D5DF6;
+  --shadow-sm: 0 1px 2px rgba(12,33,43,.05);
+  --shadow: 0 1px 2px rgba(12,33,43,.04), 0 6px 24px -6px rgba(12,33,43,.10);
+  --shadow-lg: 0 20px 48px -16px rgba(12,33,43,.35);
+  --hero-grad: radial-gradient(120% 90% at 100% 0%, rgba(52,211,153,.35) 0%, rgba(52,211,153,0) 55%), linear-gradient(150deg, #0C212B 0%, #0E2F37 55%, #0B4A3C 100%);
+  --pilot-grad: linear-gradient(135deg, #34D399 0%, #0EA5A4 45%, #6D5DF6 100%);
+  --font-display: "Manrope", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --radius: 20px;
+  --radius-sm: 14px;
+  --tabbar-h: 76px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #061117; --surface: #0C1D24; --surface-2: #12272F; --surface-3: #18323B; --fg: #E8F1EE; --muted: #93A9AF;
+    --line: #1C343D; --accent: #34D399; --accent-fg: #04241A; --accent-soft: #0F3329;
+    --danger: #FF8A80; --danger-soft: #3A1714; --warn: #F5B74A; --warn-soft: #33290E; --warn-fg: #F5D27A;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px -8px rgba(0,0,0,.5); --shadow-sm: 0 1px 2px rgba(0,0,0,.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #061117; --surface: #0C1D24; --surface-2: #12272F; --surface-3: #18323B; --fg: #E8F1EE; --muted: #93A9AF;
+  --line: #1C343D; --accent: #34D399; --accent-fg: #04241A; --accent-soft: #0F3329;
+  --danger: #FF8A80; --danger-soft: #3A1714; --warn: #F5B74A; --warn-soft: #33290E; --warn-fg: #F5D27A;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px -8px rgba(0,0,0,.5); --shadow-sm: 0 1px 2px rgba(0,0,0,.3);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { background: var(--bg); }
+body { color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; margin: 0; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; text-wrap: balance; margin: 0; letter-spacing: -.01em; }
+h1 { font-size: 1.65rem; font-weight: 800; } h2 { font-size: 1.2rem; font-weight: 700; } h3 { font-size: 1.02rem; font-weight: 700; }
+p { margin: 0; }
+.num { font-variant-numeric: tabular-nums; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+
+/* Top bar: greeting on the left, Pilot and settings on the right. */
+.topbar { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: 10px; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+.topbar-inner { max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.brand { font-family: var(--font-display); font-weight: 800; font-size: 1.12rem; letter-spacing: -.01em; display: flex; align-items: center; gap: 9px; color: var(--fg); text-decoration: none; }
+.brand-mark { width: 32px; height: 32px; border-radius: 9px; background: radial-gradient(120% 120% at 50% 30%, #14313D, #08161C); display: grid; place-items: center; box-shadow: 0 4px 12px -4px rgba(8,22,28,.6), inset 0 0 0 1.5px rgba(212,181,119,.55); font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 22px; line-height: 1; padding-top: 2px; color: #D9BD80; background-clip: padding-box; }
+.topbar .greet { display: flex; flex-direction: column; line-height: 1.15; }
+.topbar .greet small { color: var(--muted); font-size: .78rem; font-weight: 500; }
+.topbar .actions { margin-left: auto; display: flex; gap: 8px; }
+.icon-btn { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--surface); color: var(--fg); border: 1px solid var(--line); box-shadow: var(--shadow-sm); text-decoration: none; cursor: pointer; }
+.icon-btn svg { width: 20px; height: 20px; }
+.icon-btn.pilot { background: var(--pilot-grad); color: #fff; border: none; }
+
+main { max-width: 560px; margin: 0 auto; padding-block: 6px calc(var(--tabbar-h) + 40px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 14px; }
+main > * { animation: rise .32s cubic-bezier(.2,.7,.2,1) both; }
+main > *:nth-child(2) { animation-delay: .03s; } main > *:nth-child(3) { animation-delay: .06s; } main > *:nth-child(4) { animation-delay: .09s; } main > *:nth-child(n+5) { animation-delay: .12s; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.page-head { display: flex; align-items: end; justify-content: space-between; gap: 12px; padding-top: 4px; }
+.page-head p { color: var(--muted); font-size: .9rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; box-shadow: var(--shadow); }
+.card.flat { background: transparent; border: none; padding: 0; box-shadow: none; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.card-head a, .link-btn { font-size: .85rem; font-weight: 600; color: var(--accent); text-decoration: none; background: none; border: 0; cursor: pointer; font-family: inherit; padding: 0; }
+.eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.row.between { justify-content: space-between; }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+
+/* Hero: the one number that matters today. */
+.hero { position: relative; overflow: hidden; background: var(--hero-grad); color: #F2F7F5; border-radius: 26px; padding: 22px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--shadow-lg); isolation: isolate; }
+.hero::after { content: ""; position: absolute; inset: auto -40px -70px auto; width: 220px; height: 220px; border-radius: 50%; border: 1px solid rgba(255,255,255,.08); box-shadow: 0 0 0 28px rgba(255,255,255,.025), 0 0 0 56px rgba(255,255,255,.02); z-index: -1; }
+.hero .eyebrow { color: #A9C9C0; }
+.hero-amount { font-family: var(--font-display); font-size: 3.1rem; font-weight: 800; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.hero-amount .cents { font-size: 1.6rem; opacity: .7; }
+.hero-amount.neg { color: #FFA59C; }
+.hero-sub { color: #B9D2CB; font-size: .9rem; }
+.bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.14); overflow: hidden; }
+.bar > span { display: block; height: 100%; background: linear-gradient(90deg, #34D399, #6EE7B7); border-radius: 99px; transition: width .5s cubic-bezier(.2,.7,.2,1); }
+.bar.over > span { background: #FF8A80; }
+.bar.warn > span { background: linear-gradient(90deg, #F5B74A, #FCD34D); }
+.card .bar { background: var(--surface-2); }
+.card .bar > span { background: var(--accent); }
+.card .bar.over > span { background: var(--danger); }
+.card .bar.warn > span { background: var(--warn); }
+.hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 12px; }
+.hero-stats div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hero-stats b { font-size: 1rem; font-variant-numeric: tabular-nums; font-family: var(--font-display); }
+.hero-stats span { color: #A9C9C0; font-size: .72rem; }
+.hero .btn.secondary { background: rgba(255,255,255,.08); color: #F2F7F5; border-color: rgba(255,255,255,.18); }
+.hero .btn:not(.secondary) { background: #F2F7F5; color: #0C212B; }
+
+.btn { font: inherit; font-weight: 600; border-radius: 14px; border: 1px solid transparent; padding: 11px 16px; cursor: pointer; background: var(--accent); color: var(--accent-fg); min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; transition: transform .12s, filter .12s; }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn.secondary { background: var(--surface); color: var(--fg); border-color: var(--line); }
+.btn.ghost { background: transparent; color: var(--accent); padding-inline: 8px; }
+.btn.danger { background: var(--danger); color: #fff; }
+.btn.danger-outline { background: transparent; color: var(--danger); border-color: var(--danger); }
+.btn.block { width: 100%; }
+.btn.sm { min-height: 36px; padding: 6px 12px; font-size: .85rem; border-radius: 11px; }
+.btn.pilot { background: var(--pilot-grad); color: #fff; }
+.btn svg { width: 18px; height: 18px; }
+
+.suggestion { background: var(--accent-soft); border-color: transparent; box-shadow: none; }
+.suggestion .why { font-size: .85rem; color: var(--muted); }
+.suggestion.warn { background: var(--warn-soft); }
+.suggestion.warn h3 { color: var(--warn-fg); }
+details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: .85rem; }
+
+/* Quick stats row */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: var(--shadow); min-width: 0; }
+.stat .ico { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; }
+.stat .ico svg { width: 17px; height: 17px; }
+.stat b { font-family: var(--font-display); font-size: 1.05rem; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat span { font-size: .74rem; color: var(--muted); line-height: 1.25; }
+
+/* Pilot briefing card on Home */
+.brief { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.brief::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--pilot-grad); }
+.pilot-tag { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-family: var(--font-display); }
+.orb { width: 30px; height: 30px; border-radius: 50%; background: var(--pilot-grad); display: grid; place-items: center; color: #fff; flex: none; box-shadow: 0 4px 14px -4px rgba(109,93,246,.6); }
+.orb svg { width: 16px; height: 16px; }
+.orb.lg { width: 56px; height: 56px; } .orb.lg svg { width: 28px; height: 28px; }
+.ai-badge { font-size: .65rem; font-weight: 700; letter-spacing: .06em; padding: 2px 7px; border-radius: 99px; background: color-mix(in srgb, var(--violet) 14%, transparent); color: var(--violet); }
+:root[data-theme="dark"] .ai-badge { color: #A89DFF; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ai-badge { color: #A89DFF; } }
+.recs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.recs li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; font-size: .92rem; }
+.recs .dot { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.recs .dot svg { width: 15px; height: 15px; }
+.recs li.warn .dot { background: var(--warn-soft); color: var(--warn); }
+.recs li.bad .dot { background: var(--danger-soft); color: var(--danger); }
+.recs b { font-weight: 600; }
+
+/* Donut chart + legend */
+.donut-wrap { display: grid; grid-template-columns: 132px 1fr; gap: 16px; align-items: center; }
+.donut { position: relative; width: 132px; height: 132px; }
+.donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.donut .mid { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; line-height: 1.15; }
+.donut .mid b { font-family: var(--font-display); font-size: 1.05rem; display: block; }
+.donut .mid span { font-size: .7rem; color: var(--muted); }
+.legend { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.legend div { display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center; font-size: .85rem; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; }
+.legend b { font-variant-numeric: tabular-nums; font-weight: 600; }
+@media (max-width: 360px) { .donut-wrap { grid-template-columns: 1fr; justify-items: center; } .legend { width: 100%; } }
+
+/* Category budget rows */
+.budget-row { display: grid; grid-template-columns: 38px 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.budget-row:first-child { border-top: 0; padding-top: 0; }
+.budget-row .bar { grid-column: 2 / 4; height: 6px; }
+.budget-row .t { font-weight: 600; font-size: .92rem; }
+.budget-row .r { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; font-size: .92rem; }
+.budget-row .r small { display: block; font-weight: 500; color: var(--muted); font-size: .75rem; }
+.cat-ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.cat-ico svg { width: 19px; height: 19px; }
+
+label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .9rem; }
+label.field .hint { font-weight: 400; color: var(--muted); font-size: .8rem; }
+input, select, textarea { font: inherit; font-weight: 400; color: var(--fg); background: var(--surface-2); border: 1px solid transparent; border-radius: 12px; padding: 11px 13px; min-height: 46px; width: 100%; transition: border-color .15s, background .15s; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+.money { position: relative; }
+.money::before { content: "€"; position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 500; }
+.money input { padding-left: 30px; font-variant-numeric: tabular-nums; }
+.money.big input { font-size: 1.9rem; font-family: var(--font-display); font-weight: 800; padding-block: 14px; padding-left: 38px; }
+.money.big::before { font-size: 1.5rem; left: 15px; font-weight: 700; }
+.err { color: var(--danger); font-size: .82rem; font-weight: 500; min-height: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: inherit; font-size: .88rem; font-weight: 500; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 99px; padding: 8px 14px; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; gap: 7px; transition: background .15s, border-color .15s; }
+.chip svg { width: 16px; height: 16px; }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 380px) { .grid2 { grid-template-columns: 1fr; } }
+
+/* Transaction list */
+.list { display: flex; flex-direction: column; }
+.item { display: grid; grid-template-columns: 38px 1fr auto; gap: 2px 12px; padding: 11px 0; border-top: 1px solid var(--line); align-items: center; }
+.item:first-child, .daylabel + .item { border-top: none; }
+.item .cat-ico { grid-row: span 2; }
+.item .title { font-weight: 600; min-width: 0; overflow-wrap: anywhere; font-size: .94rem; }
+.item .amt { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; font-family: var(--font-display); }
+.item .amt.refund { color: var(--accent); }
+.item .meta { color: var(--muted); font-size: .8rem; }
+.item .actions { grid-column: 2 / -1; display: flex; gap: 2px; flex-wrap: wrap; margin-left: -8px; }
+.pill { display: inline-block; font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: var(--surface-2); color: var(--muted); }
+.pill.ok { background: var(--accent-soft); color: var(--accent); }
+.pill.bad { background: var(--danger-soft); color: var(--danger); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.daylabel { font-size: .74rem; font-weight: 700; color: var(--muted); padding: 12px 0 2px; text-transform: uppercase; letter-spacing: .07em; }
+
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; margin: 0; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kv .total { border-top: 1px solid var(--line); padding-top: 8px; color: var(--fg); font-weight: 700; }
+
+.segmented { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface-2); padding: 4px; border-radius: 14px; gap: 4px; }
+.segmented button { font: inherit; font-weight: 600; border: none; background: transparent; color: var(--muted); border-radius: 11px; padding: 8px; cursor: pointer; min-height: 40px; }
+.segmented button[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: var(--shadow-sm); }
+
+.demo-banner { background: var(--warn-soft); color: var(--warn-fg); border-radius: 14px; padding: 10px 12px; font-size: .85rem; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.demo-banner .btn { color: var(--warn-fg); }
+
+/* Floating tab bar */
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; pointer-events: none;
+  padding: 0 max(12px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)); }
+nav.tabs .inner { pointer-events: auto; max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: saturate(1.5) blur(18px); -webkit-backdrop-filter: saturate(1.5) blur(18px);
+  border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 10px 40px -10px rgba(12,33,43,.3); height: var(--tabbar-h); padding: 0 6px; }
+nav.tabs a { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px; font-size: .68rem; font-weight: 600; color: var(--muted); text-decoration: none; border-radius: 16px; }
+nav.tabs a svg { width: 22px; height: 22px; }
+nav.tabs a[aria-current="page"] { color: var(--fg); }
+nav.tabs a[aria-current="page"] svg { color: var(--accent); }
+nav.tabs a.add-tab span.plus { width: 52px; height: 52px; border-radius: 18px; background: linear-gradient(145deg, #0B6A50, #0C212B); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 20px -6px rgba(11,106,80,.7); }
+nav.tabs a.add-tab span.plus svg { width: 24px; height: 24px; color: #fff; }
+nav.tabs a.pilot-tab .spark { color: var(--violet); }
+
+.toast { position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + 22px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--navy); color: #F2F7F5; padding: 11px 16px; border-radius: 14px; font-size: .9rem; z-index: 20; max-width: calc(100% - 32px); box-shadow: 0 10px 30px rgba(0,0,0,.3); animation: rise .25s both; }
+.overlay { position: fixed; inset: 0; background: rgba(4,12,16,.55); backdrop-filter: blur(3px); z-index: 30; display: grid; place-items: end center; padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.sheet { background: var(--surface); color: var(--fg); border-radius: 24px; padding: 22px; width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow-lg); animation: rise .25s both; }
+@media (min-width: 600px) { .overlay { place-items: center; } }
+
+.welcome-hero { position: relative; overflow: hidden; background: var(--hero-grad); color: #F2F7F5; border-radius: 28px; padding: 28px 22px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--shadow-lg); }
+.welcome-hero h1 { font-size: 2.1rem; letter-spacing: -.03em; }
+.welcome-hero p { color: #C3D6D0; }
+.welcome-hero .btn:not(.secondary) { background: #F2F7F5; color: #0C212B; }
+.welcome-hero .btn.secondary { background: rgba(255,255,255,.08); color: #F2F7F5; border-color: rgba(255,255,255,.25); }
+.steps { counter-reset: s; display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; }
+.steps li::before { content: counter(s); width: 30px; height: 30px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-weight: 800; display: grid; place-items: center; font-size: .85rem; font-family: var(--font-display); }
+
+.checklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.checklist li { display: flex; align-items: center; gap: 10px; }
+.checklist .tick { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: .75rem; font-weight: 700; color: var(--accent-fg); }
+.checklist li.done .tick { background: var(--accent); border-color: var(--accent); }
+.checklist li.done span:not(.tick) { color: var(--muted); text-decoration: line-through; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lesson p, .lesson li { max-width: 65ch; }
+.lesson ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.receipt { font-variant-numeric: tabular-nums; background: var(--surface-2); border-radius: 14px; padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: .9rem; }
+.receipt .t { border-top: 1px dashed var(--muted); padding-top: 6px; font-weight: 700; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.switch input { width: 48px; height: 28px; min-height: 0; accent-color: var(--accent); }
+textarea.export { font-family: ui-monospace, Menlo, monospace; font-size: .75rem; min-height: 140px; }
+
+/* Goal ring */
+.goal-wrap { display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center; }
+.ring { position: relative; width: 76px; height: 76px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: .95rem; }
+
+/* Pilot chat */
+.pilot-view { gap: 12px; }
+.pilot-hero { display: flex; gap: 14px; align-items: center; }
+.pilot-hero h1 { font-size: 1.45rem; }
+.chat { display: flex; flex-direction: column; gap: 10px; }
+.msg { max-width: 88%; padding: 11px 14px; border-radius: 18px; font-size: .95rem; line-height: 1.5; overflow-wrap: anywhere; animation: rise .25s both; }
+.msg.user { align-self: flex-end; background: var(--fg); color: var(--bg); border-bottom-right-radius: 6px; white-space: pre-wrap; }
+.msg.ai { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 6px; box-shadow: var(--shadow-sm); }
+.msg.ai p + p, .msg.ai p + ul, .msg.ai ul + p, .msg.ai p + ol, .msg.ai ol + p { margin-top: 8px; }
+.msg.ai ul, .msg.ai ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 3px; }
+.msg.ai h4 { margin: 8px 0 2px; font-family: var(--font-display); font-size: .95rem; }
+.msg.ai a { word-break: break-all; }
+.msg.err { align-self: flex-start; background: var(--danger-soft); color: var(--danger); border-radius: 14px; font-size: .88rem; }
+.actions-card { align-self: flex-start; max-width: 92%; background: var(--accent-soft); border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: .86rem; animation: rise .25s both; }
+.actions-card .a { display: grid; grid-template-columns: 18px 1fr; gap: 8px; align-items: start; }
+.actions-card .a svg { width: 16px; height: 16px; color: var(--accent); margin-top: 2px; }
+.actions-card .undo { align-self: flex-start; }
+.searching { align-self: flex-start; font-size: .8rem; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.typing { align-self: flex-start; display: flex; gap: 4px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; border-bottom-left-radius: 6px; }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite both; }
+.typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+.prompts { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 4px; margin: 0 -2px; }
+.prompts::-webkit-scrollbar { display: none; }
+.prompts .chip { flex: none; background: var(--surface); }
+.composer { position: fixed; left: 0; right: 0; bottom: calc(var(--tabbar-h) + 18px + env(safe-area-inset-bottom, 0px)); z-index: 5; padding: 0 max(12px, env(safe-area-inset-left, 0px)); pointer-events: none; }
+.composer form { pointer-events: auto; max-width: 520px; margin: 0 auto; display: flex; gap: 8px; align-items: end; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 6px 6px 6px 14px; box-shadow: 0 10px 30px -10px rgba(12,33,43,.3); }
+.composer textarea { background: transparent; border: 0; min-height: 40px; max-height: 120px; resize: none; padding: 9px 0; box-shadow: none; }
+.composer textarea:focus { box-shadow: none; background: transparent; }
+.composer button { width: 42px; height: 42px; min-height: 0; padding: 0; border-radius: 15px; flex: none; }
+.pilot-view.has-composer { padding-bottom: 80px; }
+.notice { font-size: .78rem; color: var(--muted); text-align: center; }
+body:has(#composer) .toast { bottom: calc(var(--tabbar-h) + 96px + env(safe-area-inset-bottom, 0px)); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+
+<header class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#home" aria-label="FinPilot home"><span class="brand-mark" aria-hidden="true">F</span><span class="greet"><span id="greet-title">FinPilot</span><small id="period"></small></span></a>
+    <div class="actions" id="top-actions" hidden>
+      <a class="icon-btn pilot" href="#pilot" aria-label="Ask Pilot, your AI money agent"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".7"/></svg></a>
+      <a class="icon-btn" href="#help" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></a>
+    </div>
+  </div>
+</header>
+<main id="app" aria-live="polite"></main>
+<nav class="tabs" id="tabs" hidden aria-label="Main">
+  <div class="inner">
+    <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+    <a href="#history" data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Budget</a>
+    <a href="#add" data-tab="add" class="add-tab" aria-label="Add expense"><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></a>
+    <a href="#pilot" data-tab="pilot" class="pilot-tab"><svg class="spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".7"/></svg>Pilot</a>
+    <a href="#goal" data-tab="goal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Goal</a>
+  </div>
+</nav>
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="overlay" class="overlay" hidden></div>
+
+<script>
+(function () {
+"use strict";
+
+/* ---------- Constants ---------- */
+const STORE_KEY = "finpilot.v1";
+const DEFAULT_TZ = "Europe/Madrid";
+const CATEGORIES = [
+  { id: "food", label: "Food & groceries" },
+  { id: "transport", label: "Transport" },
+  { id: "leisure", label: "Going out" },
+  { id: "bills", label: "Rent & bills" },
+  { id: "other", label: "Other" }
+];
+const FLEX_CATS = ["food", "transport", "leisure", "other"];
+const catLabel = id => (CATEGORIES.find(c => c.id === id) || { label: id }).label;
+// Colour and icon per category, used by lists, charts and chips.
+const CAT_STYLE = {
+  food: { color: "#10B981", soft: "rgba(16,185,129,.14)", icon: '<path d="M6 2v7a3 3 0 0 0 6 0V2M9 2v20M17 2c-1.7 0-3 2.2-3 5s1.3 4 3 4v11"/>' },
+  transport: { color: "#3B82F6", soft: "rgba(59,130,246,.14)", icon: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l1.5-4M16 21l-1.5-4"/><circle cx="8.5" cy="14" r=".6"/><circle cx="15.5" cy="14" r=".6"/>' },
+  leisure: { color: "#F59E0B", soft: "rgba(245,158,11,.16)", icon: '<path d="M8 22h8M12 15v7M5 3h14l-7 12z"/><path d="M7.5 7h9"/>' },
+  bills: { color: "#8B5CF6", soft: "rgba(139,92,246,.15)", icon: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>' },
+  other: { color: "#64748B", soft: "rgba(100,116,139,.16)", icon: '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>' }
+};
+const catStyle = id => CAT_STYLE[id] || CAT_STYLE.other;
+const catIcon = (id, cls) => { const s = catStyle(id); return `<span class="cat-ico ${cls || ""}" style="background:${s.soft};color:${s.color}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.icon}</svg></span>`; };
+const ICONS = {
+  spark: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".7"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>',
+  trend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+  target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
+  cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 7H6"/></svg>',
+  wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><path d="M16 14h.01"/></svg>',
+  calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>',
+  globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'
+};
+
+/* ---------- Money: integer cents only ---------- */
+const nf = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function fmt(cents) {
+  const sign = cents < 0 ? "−" : "";
+  return sign + nf.format(Math.abs(cents) / 100);
+}
+function fmtInput(cents) { return cents == null ? "" : (cents / 100).toFixed(2); }
+// Accepts "12", "12,5", "12.50", "1.234,56", "1,234.56". Returns { cents } or { error }.
+function parseAmount(raw, opts) {
+  opts = opts || {};
+  let s = String(raw == null ? "" : raw).replace(/[\s €]/g, "");
+  if (!s) return opts.optional ? { cents: null } : { error: "Enter an amount." };
+  if (!/^\d[\d.,]*$/.test(s)) return { error: "Use numbers only, like 12,50 or 12.50." };
+  const last = Math.max(s.lastIndexOf(","), s.lastIndexOf("."));
+  let intPart = s, dec = "";
+  if (last >= 0) {
+    const after = s.slice(last + 1);
+    if (after.length === 1 || after.length === 2) { intPart = s.slice(0, last); dec = after; }
+    else if (after.length !== 3) return { error: "Use up to two decimals, like 12,50." };
+  }
+  if (/[.,]/.test(dec)) return { error: "Check the amount format." };
+  const digits = intPart.replace(/[.,]/g, "");
+  if (!/^\d+$/.test(digits)) return { error: "Check the amount format." };
+  const cents = parseInt(digits, 10) * 100 + parseInt((dec + "00").slice(0, 2), 10);
+  if (!opts.allowZero && cents <= 0) return { error: "Enter an amount above €0." };
+  if (cents > 100000000) return { error: "That amount is too large." };
+  return { cents };
+}
+
+/* ---------- Dates: plain YYYY-MM-DD strings in the profile time zone ---------- */
+function todayIn(tz) {
+  try {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(window.__FP_NOW__ ? new Date(window.__FP_NOW__) : new Date());
+  } catch (e) { return new Date().toISOString().slice(0, 10); }
+}
+function toUTC(d) { const [y, m, dd] = d.split("-").map(Number); return new Date(Date.UTC(y, m - 1, dd)); }
+function fromUTC(dt) { return dt.toISOString().slice(0, 10); }
+function addDays(d, n) { const x = toUTC(d); x.setUTCDate(x.getUTCDate() + n); return fromUTC(x); }
+function weekStart(d) { const dow = (toUTC(d).getUTCDay() + 6) % 7; return addDays(d, -dow); } // Monday
+function weekEnd(ws) { return addDays(ws, 6); }
+function inWeek(d, ws) { return d >= ws && d <= weekEnd(ws); }
+function monthOf(d) { return d.slice(0, 7); }
+function fmtDay(d, opts) { return toUTC(d).toLocaleDateString("en-GB", Object.assign({ timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }, opts || {})); }
+function fmtRange(ws) { return fmtDay(ws, { weekday: "short" }) + " – " + fmtDay(weekEnd(ws)); }
+function fmtMonth(m) { return toUTC(m + "-01").toLocaleDateString("en-GB", { timeZone: "UTC", month: "long", year: "numeric" }); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+/* ---------- Storage ---------- */
+let storageOK = true;
+function load() {
+  try { const raw = localStorage.getItem(STORE_KEY); return raw ? JSON.parse(raw) : null; }
+  catch (e) { storageOK = false; return null; }
+}
+let saveCount = 0;
+function save() {
+  saveCount++;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); storageOK = true; }
+  catch (e) { storageOK = false; }
+}
+function blankState() {
+  return {
+    version: 1, onboarded: false, isDemo: false,
+    profile: { tz: DEFAULT_TZ, currency: "EUR" },
+    plan: { incomeCents: null, bills: [], plannedSavingsCents: 0 },
+    defaultLimits: {}, limits: {}, entries: [], goal: null,
+    suggestions: {}, lesson: { completed: false, completedAt: null }, prefs: { reminders: false, reminderDay: "Sunday" },
+    // Pilot (AI agent): what it has learned about the user, and the current conversation.
+    ai: { memory: { city: "", notes: [] }, chat: { messages: [], view: [] } }
+  };
+}
+function ensureAi() {
+  if (!S.ai || typeof S.ai !== "object") S.ai = {};
+  if (!S.ai.memory) S.ai.memory = { city: "", notes: [] };
+  if (!Array.isArray(S.ai.memory.notes)) S.ai.memory.notes = [];
+  if (!S.ai.chat) S.ai.chat = { messages: [], view: [] };
+}
+let S = load() || blankState();
+
+const today = () => todayIn(S.profile.tz || DEFAULT_TZ);
+const thisWeek = () => weekStart(today());
+
+// A new week gets a fresh plan copied from the default limits. Past weeks keep their own.
+function ensureCurrentWeek() {
+  if (!S.onboarded) return;
+  const ws = thisWeek();
+  if (!S.limits[ws] && Object.keys(S.defaultLimits).length) { S.limits[ws] = Object.assign({}, S.defaultLimits); save(); }
+}
+
+/* ---------- Budget rules ---------- */
+// Remaining = limit − purchases in that category and week + refunds recorded in that category and week.
+function weekCat(ws, cat) {
+  let purchases = 0, refunds = 0;
+  for (const e of S.entries) {
+    if (e.category !== cat || !inWeek(e.date, ws)) continue;
+    if (e.type === "refund") refunds += e.cents; else purchases += e.cents;
+  }
+  const limit = S.limits[ws] && S.limits[ws][cat] != null ? S.limits[ws][cat] : null;
+  return { limit, purchases, refunds, net: purchases - refunds, remaining: limit == null ? null : limit - purchases + refunds };
+}
+function refundedOf(id) { return S.entries.filter(e => e.type === "refund" && e.refundOf === id).reduce((a, e) => a + e.cents, 0); }
+// Monthly plan: each linked bill counts once (paid + still reserved = max(reserve, paid)).
+function monthPlan(m) {
+  const inM = S.entries.filter(e => monthOf(e.date) === m);
+  const sign = e => e.type === "refund" ? -e.cents : e.cents;
+  const bills = S.plan.bills.map(b => {
+    const paid = inM.filter(e => e.billId === b.id).reduce((a, e) => a + sign(e), 0);
+    return { ...b, paid, reserved: Math.max(0, b.cents - paid), counted: Math.max(b.cents, paid) };
+  });
+  const unlinked = inM.filter(e => !e.billId || !S.plan.bills.some(b => b.id === e.billId));
+  const flexible = unlinked.reduce((a, e) => a + sign(e), 0);
+  const essentials = bills.reduce((a, b) => a + b.counted, 0);
+  const income = S.plan.incomeCents;
+  const savings = S.plan.plannedSavingsCents || 0;
+  const left = income == null ? null : income - essentials - savings - flexible;
+  return { bills, flexible, essentials, income, savings, left, incomplete: !income };
+}
+// Suggested cap: keep at least €1 spare, then round down to a multiple of €5
+// (or to whole euros when less than €6 is left).
+function suggestedCap(remaining) {
+  if (remaining <= 100) return remaining > 0 ? remaining : 0;
+  const room = remaining - 100;
+  return room >= 500 ? Math.floor(room / 500) * 500 : Math.floor(room / 100) * 100 || remaining;
+}
+
+/* ---------- Demo seed (fictional) ---------- */
+function seedDemo() {
+  const t = today(), ws = weekStart(t);
+  const tue = addDays(ws, 1) <= t ? addDays(ws, 1) : ws;
+  const prev = addDays(ws, -7);
+  const m = monthOf(t);
+  const rent = { id: "bill-rent", name: "Rent", cents: 50000 };
+  const phone = { id: "bill-phone", name: "Phone and internet", cents: 2000 };
+  const st = blankState();
+  st.onboarded = true; st.isDemo = true;
+  st.plan = { incomeCents: 90000, bills: [rent, phone], plannedSavingsCents: 4000 };
+  st.defaultLimits = { food: 6000, leisure: 2500 };
+  st.limits[prev] = { food: 6000, leisure: 2500 };
+  st.limits[ws] = { food: 6000, leisure: 2500 };
+  const E = (date, category, cents, note, extra) => Object.assign({ id: uid(), type: "purchase", date, category, cents, note, billId: null, refundOf: null, createdAt: new Date().toISOString() }, extra || {});
+  st.entries = [
+    E(prev, "food", 3150, "Weekly shop at the supermarket"),
+    E(addDays(prev, 3), "food", 1240, "Bakery and fruit market"),
+    E(addDays(prev, 5), "food", 1080, "Pizza with flatmates"),
+    E(addDays(prev, 2), "transport", 2000, "Monthly metro card"),
+    E(ws, "food", 2780, "Weekly shop at the supermarket"),
+    E(tue, "food", 1420, "Fruit, bread and coffee"),
+    E(tue, "leisure", 950, "Cinema, student ticket"),
+    E(addDays(prev, 4), "leisure", 1800, "Concert with friends"),
+    E(addDays(prev, 1), "other", 1299, "Phone case"),
+    E(m + "-01" <= t ? m + "-01" : t, "bills", 50000, "December rent", { billId: rent.id })
+  ];
+  st.goal = { id: "goal-laptop", label: "Laptop for next semester", targetCents: 30000, savedCents: 7500, plannedCents: 1000, plannedEvery: "week", targetDate: addDays(t, 150), status: "active", log: [{ date: addDays(t, -14), cents: 5000 }, { date: addDays(t, -7), cents: 2500 }] };
+  return st;
+}
+
+/* ---------- UI helpers ---------- */
+const $ = (sel, root) => (root || document).querySelector(sel);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let toastTimer = null;
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
+}
+function confirmSheet({ title, body, confirm, danger }) {
+  return new Promise(resolve => {
+    const o = $("#overlay");
+    o.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <h2 id="sheet-title">${esc(title)}</h2><p class="muted">${body}</p>
+      <div class="grid2"><button class="btn secondary" id="sheet-no">Cancel</button><button class="btn ${danger ? "danger" : ""}" id="sheet-yes">${esc(confirm)}</button></div></div>`;
+    o.hidden = false;
+    const done = v => { o.hidden = true; o.innerHTML = ""; document.removeEventListener("keydown", onKey); resolve(v); };
+    const onKey = e => { if (e.key === "Escape") done(false); };
+    document.addEventListener("keydown", onKey);
+    $("#sheet-no").onclick = () => done(false);
+    $("#sheet-yes").onclick = () => done(true);
+    o.onclick = e => { if (e.target === o) done(false); };
+    $("#sheet-yes").focus();
+  });
+}
+// Guard against repeat taps: once a form has saved, it can't save again.
+// A form counts as saved when fn wrote to storage; validation failures leave it usable.
+function once(fn, el) {
+  const form = el && el.closest ? (el.closest("form") || el) : null;
+  if (form && form.dataset.saved) return;
+  const before = saveCount;
+  fn();
+  if (saveCount !== before && form) { form.dataset.saved = "1"; form.querySelectorAll("button").forEach(b => { b.disabled = true; }); }
+}
+
+function moneyField(id, label, value, hint, extra) {
+  return `<label class="field" for="${id}">${label}${hint ? `<span class="hint">${hint}</span>` : ""}
+    <span class="money ${extra || ""}"><input id="${id}" name="${id}" inputmode="decimal" autocomplete="off" value="${esc(value)}" placeholder="0,00"></span>
+    <span class="err" id="${id}-err"></span></label>`;
+}
+function readMoney(form, id, opts) {
+  const r = parseAmount(form.querySelector("#" + id).value, opts);
+  const err = form.querySelector("#" + id + "-err");
+  if (err) err.textContent = r.error || "";
+  return r;
+}
+
+/* ---------- Router ---------- */
+let editingId = null;   // entry being edited on the Add screen
+let refundingId = null; // entry being refunded
+let historyWeek = null; let historyMode = "week";
+let addDraftCat = "food";
+
+function route() {
+  ensureCurrentWeek();
+  let view = (location.hash || "").replace("#", "") || "home";
+  if (!S.onboarded && view !== "setup") view = "welcome";
+  if (S.onboarded && (view === "welcome" || view === "setup")) view = "home";
+  const views = { welcome: vWelcome, setup: vSetup, home: vHome, add: vAdd, history: vHistory, goal: vGoal, learn: vLearn, help: vHelp, pilot: vPilot };
+  ensureAi();
+  if (view !== "pilot") $("#composer") && $("#composer").remove();
+  (views[view] || vHome)();
+  if (view !== "add") { editingId = null; refundingId = null; }
+  $("#tabs").hidden = !S.onboarded;
+  $("#top-actions").hidden = !S.onboarded;
+  document.querySelectorAll("#tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.tab === view ? "page" : "false"));
+  $("#greet-title").textContent = S.onboarded ? greeting() : "FinPilot";
+  $("#period").textContent = S.onboarded ? fmtDay(today(), { weekday: "long", day: "numeric", month: "long" }) : "";
+  if (view !== "pilot") window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+function go(view) { if (location.hash === "#" + view) route(); else location.hash = view; }
+function greeting() {
+  let h = 12;
+  try { h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: S.profile.tz || DEFAULT_TZ, hour: "numeric", hour12: false }).format(window.__FP_NOW__ ? new Date(window.__FP_NOW__) : new Date())); } catch (e) {}
+  return h < 5 ? "Good evening" : h < 12 ? "Good morning" : h < 19 ? "Good afternoon" : "Good evening";
+}
+
+function demoBanner() {
+  if (!S.isDemo) return storageOK ? "" : `<div class="demo-banner">This browser is blocking storage, so changes will be lost when you close the page.</div>`;
+  return `<div class="demo-banner"><span><b>Demo</b> · fictional sample data</span><span class="row" style="gap:4px"><button class="btn ghost sm" data-act="reset-demo">Reset demo</button><button class="btn ghost sm" data-act="own-plan">Start my own plan</button></span></div>`;
+}
+
+/* ---------- Welcome ---------- */
+function vWelcome() {
+  $("#app").innerHTML = `
+  <section class="welcome-hero">
+    <span class="eyebrow" style="color:#A9C9C0">Your money, on autopilot</span>
+    <h1>Know what you can spend today.</h1>
+    <p>Set your budget, log what you spend and see what's safe to spend each day. <b style="color:#fff">Pilot</b>, your AI money agent, organises your money, keeps your budget and tells you where to buy for less.</p>
+    <div class="stack">
+      <a class="btn block" href="#setup" id="create-plan">Create my plan</a>
+      <button class="btn secondary block" id="start-demo">Try the demo first</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><div><b>Set your plan.</b> <span class="muted">Monthly income, essential costs and a weekly food limit.</span></div></li>
+      <li><div><b>Log what you spend.</b> <span class="muted">Amount, category and date. Fix or refund anything later.</span></div></li>
+      <li><div><b>See what's left.</b> <span class="muted">Weeks run Monday to Sunday on Madrid time, in euros.</span></div></li>
+      <li><div><b>Let Pilot do the work.</b> <span class="muted">Tell it “set up my budget” or “where's cheaper for groceries?” and it acts for you.</span></div></li>
+    </ol>
+  </section>
+  <p class="small muted">FinPilot tracks your money. It doesn't hold it, connect to your bank or move money. Your data stays on this device.</p>
+  <p class="small"><button class="btn ghost sm" id="restore-link">Restore from a backup</button></p>
+  <div id="restore-box"></div>`;
+  $("#restore-link").onclick = () => { $("#restore-box").innerHTML = restoreHtml(); bindRestore(); };
+  $("#start-demo").onclick = e => once(() => { S = seedDemo(); save(); toast("Demo loaded with sample data"); go("home"); return true; }, e.currentTarget);
+}
+
+/* ---------- Setup ---------- */
+function vSetup() {
+  const ws = weekStart(today());
+  $("#app").innerHTML = `
+  <div class="row"><a class="btn ghost sm" href="#welcome">← Back</a></div>
+  <h1>Create your plan</h1>
+  <p class="muted">Amounts are in euros. You can use a comma or a dot for cents. This week runs ${esc(fmtRange(ws))}.</p>
+  <form id="setup-form" class="stack" novalidate>
+    <section class="card">
+      <h2>Monthly plan</h2>
+      ${moneyField("s-income", "Expected monthly income", "", "Allowance, job, grant. Leave empty if you're not sure.")}
+      <div class="grid2">
+        ${moneyField("s-rent", "Rent", "", "Per month")}
+        ${moneyField("s-ess", "Other essentials", "", "Phone, transport pass…")}
+      </div>
+      ${moneyField("s-save", "Planned savings", "", "Per month, optional")}
+    </section>
+    <section class="card">
+      <h2>Weekly food limit</h2>
+      ${moneyField("s-food", "How much can you spend on food each week?", "", "Groceries, snacks and eating out", "big")}
+    </section>
+    <section class="card">
+      <div class="row between"><h2>Savings goal</h2><span class="pill">Optional</span></div>
+      <label class="field" for="s-goal">What are you saving for?<input id="s-goal" name="s-goal" placeholder="e.g. Laptop, trip home" maxlength="40"></label>
+      <div class="grid2">
+        ${moneyField("s-target", "Target", "")}
+        ${moneyField("s-saved", "Already saved", "", "Optional")}
+      </div>
+      <span class="err" id="s-goal-err"></span>
+    </section>
+    <button class="btn block" type="submit" id="setup-save">Save my plan</button>
+  </form>`;
+  $("#setup-form").onsubmit = e => {
+    e.preventDefault();
+    once(() => {
+      const f = e.target;
+      const income = readMoney(f, "s-income", { optional: true, allowZero: true });
+      const rent = readMoney(f, "s-rent", { optional: true, allowZero: true });
+      const ess = readMoney(f, "s-ess", { optional: true, allowZero: true });
+      const sv = readMoney(f, "s-save", { optional: true, allowZero: true });
+      const food = readMoney(f, "s-food");
+      const label = f.querySelector("#s-goal").value.trim();
+      const target = readMoney(f, "s-target", { optional: true });
+      const saved = readMoney(f, "s-saved", { optional: true, allowZero: true });
+      let goalErr = "";
+      if (label && target.cents == null && !target.error) goalErr = "Add a target amount for your goal.";
+      if (!label && target.cents != null) goalErr = "Give your goal a name.";
+      $("#s-goal-err").textContent = goalErr;
+      const bad = [income, rent, ess, sv, food, target, saved].find(r => r.error) || goalErr;
+      if (bad) { const first = f.querySelector(".err:not(:empty)"); if (first) first.scrollIntoView({ block: "center" }); return; }
+      const st = blankState();
+      st.onboarded = true;
+      st.plan.incomeCents = income.cents;
+      if (rent.cents) st.plan.bills.push({ id: "bill-" + uid(), name: "Rent", cents: rent.cents });
+      if (ess.cents) st.plan.bills.push({ id: "bill-" + uid(), name: "Other essentials", cents: ess.cents });
+      st.plan.plannedSavingsCents = sv.cents || 0;
+      st.defaultLimits = { food: food.cents };
+      st.limits[weekStart(todayIn(st.profile.tz))] = { food: food.cents };
+      if (label) st.goal = { id: "goal-" + uid(), label, targetCents: target.cents, savedCents: saved.cents || 0, plannedCents: null, plannedEvery: "week", targetDate: null, status: "active", log: saved.cents ? [{ date: today(), cents: saved.cents }] : [] };
+      S = st; save();
+      toast("Plan saved");
+      go("home");
+    }, e.target);
+  };
+}
+
+/* ---------- Home ---------- */
+/* ---------- Insights engine: deterministic numbers for Home and for Pilot ---------- */
+// Everything here is plain arithmetic on the user's own entries. Pilot (the AI) reads these
+// results; it never invents its own numbers.
+function daySpend(d, cats) {
+  return S.entries.filter(e => e.date === d && cats.includes(e.category)).reduce((a, e) => a + (e.type === "refund" ? -e.cents : e.cents), 0);
+}
+function weeksBetween(a, b) { return Math.max(1, Math.ceil((toUTC(b) - toUTC(a)) / (7 * 86400000))); }
+function insights() {
+  const t = today(), ws = weekStart(t), we = weekEnd(ws);
+  const daysLeft = Math.round((toUTC(we) - toUTC(t)) / 86400000) + 1;
+  const cats = FLEX_CATS.map(c => Object.assign({ c }, weekCat(ws, c)));
+  const limited = cats.filter(x => x.limit != null);
+  const limitedIds = limited.map(x => x.c);
+  const flexLimit = limited.reduce((a, x) => a + x.limit, 0);
+  const flexNetLimited = limited.reduce((a, x) => a + x.net, 0);
+  const flexRemaining = limited.reduce((a, x) => a + x.remaining, 0);
+  const todayLimited = daySpend(t, limitedIds);
+  const todayAll = daySpend(t, FLEX_CATS);
+  const weekAll = cats.reduce((a, x) => a + x.net, 0);
+  const m = monthOf(t), mp = monthPlan(m);
+  const nextMonth = addDays(m + "-28", 7).slice(0, 7) + "-01";
+  const monthDaysLeft = Math.round((toUTC(nextMonth) - toUTC(t)) / 86400000);
+  const monthDaily = mp.left != null ? Math.floor(mp.left / Math.max(1, monthDaysLeft)) : null;
+  let safeToday = null, safeBasis = "";
+  if (limited.length) {
+    safeToday = Math.floor((flexRemaining + todayLimited) / daysLeft) - todayLimited;
+    safeBasis = "week";
+  } else if (monthDaily != null) {
+    safeToday = monthDaily - todayAll; safeBasis = "month";
+  }
+  const recs = [];
+  const pctTime = (7 - daysLeft + 1) / 7;
+  for (const x of limited) {
+    const used = x.limit > 0 ? x.net / x.limit : 1;
+    const perDay = Math.floor(Math.max(0, x.remaining) / daysLeft);
+    if (x.remaining < 0) recs.push({ kind: "bad", icon: "alert", text: `<b>${esc(catLabel(x.c))} is ${fmt(-x.remaining)} over</b> this week's ${fmt(x.limit)} limit. Pause spending here until Monday, or ask Pilot to rebalance from another budget.` });
+    else if (used > pctTime + 0.15 && x.net > 0) recs.push({ kind: "warn", icon: "trend", text: `<b>${esc(catLabel(x.c))} is running ahead:</b> ${Math.round(used * 100)}% used with ${Math.round(pctTime * 100)}% of the week gone. Keep it to about <b>${fmt(perDay)} a day</b> until Sunday.` });
+  }
+  for (const x of cats) if (x.limit == null && x.net > 0) recs.push({ kind: "warn", icon: "wallet", text: `You've spent <b>${fmt(x.net)} on ${esc(catLabel(x.c).toLowerCase())}</b> this week with no limit set. Ask Pilot to set one that fits your plan.` });
+  const food = cats.find(x => x.c === "food");
+  if (food && food.limit != null && food.remaining > 0) recs.push({ kind: "ok", icon: "cart", text: `For your next grocery shop, cap it at <b>${fmt(suggestedCap(food.remaining))}</b>. That keeps a small buffer from the ${fmt(food.remaining)} food money left.` });
+  const g = S.goal;
+  let goalNeed = null;
+  if (g && g.status === "active" && g.targetCents > g.savedCents) {
+    if (g.targetDate && g.targetDate > t) {
+      goalNeed = Math.ceil((g.targetCents - g.savedCents) / weeksBetween(t, g.targetDate));
+      const behind = g.plannedCents != null && g.plannedCents < goalNeed;
+      recs.push({ kind: behind ? "warn" : "ok", icon: "target", text: `Put aside <b>${fmt(goalNeed)} a week</b> to reach “${esc(g.label)}” by ${esc(fmtDay(g.targetDate, { weekday: undefined, year: "numeric" }))}.${behind ? ` Your plan says ${fmt(g.plannedCents)}, so you'd finish late.` : ""}` });
+    } else {
+      recs.push({ kind: "ok", icon: "target", text: `${fmt(g.targetCents - g.savedCents)} to go for “${esc(g.label)}”. Pick a target date and Pilot will work out a weekly amount.` });
+    }
+  }
+  if (mp.left != null && mp.left < 0) recs.push({ kind: "bad", icon: "alert", text: `This month's plan is <b>${fmt(-mp.left)} short</b> after bills, savings and spending so far. Ask Pilot where to cut back.` });
+  if (!recs.some(r => r.kind !== "ok") && limited.length) recs.unshift({ kind: "ok", icon: "check", text: `<b>You're on track this week.</b> ${fmt(flexRemaining)} left across your budgets with ${daysLeft} ${daysLeft === 1 ? "day" : "days"} to go.` });
+  const order = { bad: 0, warn: 1, ok: 2 };
+  recs.sort((a, b) => order[a.kind] - order[b.kind]);
+  return { t, ws, we, daysLeft, cats, limited, flexLimit, flexNetLimited, flexRemaining, todayAll, weekAll, mp, monthDaysLeft, monthDaily, safeToday, safeBasis, recs, goalNeed };
+}
+
+function moneyBig(cents) {
+  const s = fmt(cents); const i = s.lastIndexOf(".");
+  return i > 0 ? `${esc(s.slice(0, i))}<span class="cents">${esc(s.slice(i))}</span>` : esc(s);
+}
+function donutHtml(parts, centerTop, centerSub) {
+  const total = parts.reduce((a, p) => a + Math.max(0, p.v), 0);
+  const r = 52, C = 2 * Math.PI * r;
+  let off = 0;
+  const segs = total > 0 ? parts.filter(p => p.v > 0).map(p => {
+    const len = p.v / total * C; const gap = parts.filter(q => q.v > 0).length > 1 ? 2.5 : 0;
+    const s = `<circle cx="66" cy="66" r="${r}" fill="none" stroke="${p.color}" stroke-width="16" stroke-dasharray="${Math.max(0, len - gap)} ${C}" stroke-dashoffset="${-off}" stroke-linecap="butt"/>`;
+    off += len; return s;
+  }).join("") : "";
+  return `<div class="donut" role="img" aria-label="${esc(centerSub)}: ${esc(centerTop)}"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="16"/>${segs}</svg><div class="mid"><div><b>${esc(centerTop)}</b><span>${esc(centerSub)}</span></div></div></div>`;
+}
+function ringHtml(pct) {
+  const r = 32, C = 2 * Math.PI * r;
+  return `<div class="ring" role="img" aria-label="${pct}% saved"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="8"/><circle cx="38" cy="38" r="${r}" fill="none" stroke="url(#ringgrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${pct / 100 * C} ${C}"/><defs><linearGradient id="ringgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#0B6A50"/></linearGradient></defs></svg><b>${pct}%</b></div>`;
+}
+function recsHtml(recs, max) {
+  return `<ul class="recs">${recs.slice(0, max || 4).map(r => `<li class="${r.kind}"><span class="dot">${ICONS[r.icon] || ICONS.check}</span><span>${r.text}</span></li>`).join("")}</ul>`;
+}
+
+function vHome() {
+  const I = insights();
+  const t = I.t, ws = I.ws, we = I.we;
+  const food = weekCat(ws, "food");
+  let heroHtml;
+  if (I.safeToday == null) {
+    heroHtml = `<section class="hero"><span class="eyebrow">Safe to spend today</span><h2 style="color:#fff">Set a weekly budget to see what you can spend each day.</h2><div class="grid2"><button class="btn" data-act="set-limit">Set a food limit</button><a class="btn secondary" href="#pilot">Ask Pilot to do it</a></div></section>`;
+  } else {
+    const pct = I.flexLimit > 0 ? Math.min(100, Math.max(0, Math.round(I.flexNetLimited / I.flexLimit * 100))) : 0;
+    const timePct = Math.round((7 - I.daysLeft + 1) / 7 * 100);
+    const state = I.flexRemaining < 0 ? "over" : pct > timePct + 15 ? "warn" : "";
+    heroHtml = `<section class="hero" aria-label="Today">
+      <div class="row between"><span class="eyebrow">Safe to spend today</span><span class="eyebrow">${I.daysLeft} ${I.daysLeft === 1 ? "day" : "days"} left in week</span></div>
+      <div class="hero-amount num ${I.safeToday < 0 ? "neg" : ""}" id="safe-today">${moneyBig(I.safeToday)}</div>
+      <p class="hero-sub">${I.safeBasis === "week" ? (I.safeToday < 0 ? `You've gone past today's share. Tomorrow's amount drops a little to make up for it.` : `Your weekly budgets split evenly over the days left, minus what you've spent today.`) : `What's left of this month's plan, split over the ${I.monthDaysLeft} days left.`}</p>
+      ${I.safeBasis === "week" ? `<div class="bar ${state}" role="img" aria-label="${pct}% of this week's budgets used"><span style="width:${pct}%"></span></div>` : ""}
+      <div class="hero-stats">
+        <div><b>${I.safeBasis === "week" ? fmt(I.flexRemaining) : "—"}</b><span>Left this week</span></div>
+        <div><b>${fmt(I.todayAll)}</b><span>Spent today</span></div>
+        <div><b>${I.mp.left != null ? fmt(I.mp.left) : "—"}</b><span>Left this month</span></div>
+      </div>
+      <div class="grid2"><a class="btn" href="#add">Add expense</a><a class="btn secondary" href="#pilot">${ICONS.spark} Ask Pilot</a></div>
+    </section>`;
+  }
+  const brief = `<section class="brief" aria-label="Pilot's daily briefing">
+    <div class="card-head"><span class="pilot-tag"><span class="orb">${ICONS.spark}</span>Daily briefing</span><span class="ai-badge">PILOT</span></div>
+    ${I.recs.length ? recsHtml(I.recs, 4) : `<p class="muted">Log a few expenses and set your budgets, and Pilot will give you tips here every day.</p>`}
+    <div class="prompts">${["Plan my spending for today", "Where can I buy groceries cheaper?", "Organise my money"].map(p => `<button class="chip" data-ask="${esc(p)}">${esc(p)}</button>`).join("")}</div>
+  </section>`;
+  // Budgets this week
+  const rows = I.cats.filter(x => x.limit != null || x.net !== 0);
+  const budgets = rows.length ? `<section class="card" aria-label="Budgets this week">
+    <div class="card-head"><h3>Budgets this week</h3><a href="#history">Manage</a></div>
+    <div>${rows.map(x => {
+      const pct = x.limit ? Math.min(100, Math.max(0, Math.round(x.net / x.limit * 100))) : 0;
+      const cls = x.limit == null ? "" : x.remaining < 0 ? "over" : pct > 85 ? "warn" : "";
+      return `<div class="budget-row">${catIcon(x.c)}<span class="t">${esc(catLabel(x.c))}</span><span class="r">${x.limit != null ? `<span id="${x.c}-left">${fmt(x.remaining)}</span><small>left of <span id="${x.c}-limit">${fmt(x.limit)}</span></small>` : `${fmt(x.net)}<small>no limit</small>`}</span>${x.limit != null ? `<span></span><div class="bar ${cls}"><span style="width:${pct}%;${cls ? "" : `background:${catStyle(x.c).color}`}"></span></div>` : ""}</div>`;
+    }).join("")}</div>
+    ${food.limit != null ? `<span class="sr-only">Food spent <span id="food-spent">${fmt(food.net)}</span></span>` : ""}
+  </section>` : "";
+  // Spending breakdown (this week)
+  const parts = I.cats.map(x => ({ v: x.net, color: catStyle(x.c).color, c: x.c })).filter(p => p.v > 0);
+  const breakdown = parts.length ? `<section class="card" aria-label="Where your money went this week">
+    <div class="card-head"><h3>Where it went this week</h3></div>
+    <div class="donut-wrap">${donutHtml(parts, fmt(I.weekAll), "spent this week")}
+      <div class="legend">${parts.sort((a, b) => b.v - a.v).map(p => `<div><i style="background:${p.color}"></i><span>${esc(catLabel(p.c))}</span><b>${fmt(p.v)}</b></div>`).join("")}</div></div>
+  </section>` : "";
+  const recent = S.entries.slice().sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || "").localeCompare(a.createdAt || "")).slice(0, 4);
+  const recentHtml = recent.length ? `<section class="card"><div class="card-head"><h3>Recent activity</h3><a href="#history">See all</a></div><div class="list">${recent.map(e => `<div class="item">${catIcon(e.category)}<span class="title">${esc(e.note || catLabel(e.category))}</span><span class="amt num ${e.type === "refund" ? "refund" : ""}">${e.type === "refund" ? "+" : "−"}${fmt(e.cents)}</span><span class="meta">${esc(catLabel(e.category))} · ${esc(fmtDay(e.date))}</span><span></span></div>`).join("")}</div></section>` : "";
+
+  $("#app").innerHTML = `${demoBanner()}${heroHtml}${brief}${gettingStartedHtml()}${budgets}${suggestionHtml(ws, food)}${goalCardHtml(true)}${breakdown}${recentHtml}`;
+  const gsHide = $("#gs-hide"); if (gsHide) gsHide.onclick = () => { S.prefs.gettingStartedHidden = true; save(); vHome(); };
+  document.querySelectorAll("[data-ask]").forEach(b => b.onclick = () => { pilotPending = b.dataset.ask; go("pilot"); });
+  bindSuggestion(ws, food);
+}
+
+// First-week checklist so a new user knows what to try next.
+function gettingStartedHtml() {
+  if (S.isDemo || S.prefs.gettingStartedHidden) return "";
+  const steps = [
+    { done: true, label: "Save your plan", href: null },
+    { done: S.entries.some(e => e.type === "purchase"), label: "Log your first expense", href: "#add" },
+    { done: Object.values(S.suggestions).some(x => x.status === "kept"), label: "Set a cap for your next grocery shop", href: "#home" },
+    { done: !!S.goal, label: "Pick a savings goal", href: "#goal" },
+    { done: !!S.lesson.completed, label: "Read the 3-minute grocery lesson", href: "#learn" }
+  ];
+  const n = steps.filter(x => x.done).length;
+  if (n === steps.length) return `<section class="card suggestion"><div class="row between"><h3>You're all set</h3><button class="btn ghost sm" id="gs-hide">Hide</button></div><p>Log what you spend as you go, and check Home before each shop.</p></section>`;
+  return `<section class="card" aria-label="Getting started">
+    <div class="row between"><h3>Getting started</h3><span class="pill ok">${n} of ${steps.length}</span></div>
+    <div class="bar" role="img" aria-label="${n} of ${steps.length} done"><span style="width:${Math.round(n / steps.length * 100)}%"></span></div>
+    <ul class="checklist">${steps.map(x => `<li class="${x.done ? "done" : ""}"><span class="tick" aria-hidden="true">${x.done ? "✓" : ""}</span>${x.done || !x.href ? `<span>${esc(x.label)}</span>` : `<a href="${x.href}">${esc(x.label)}</a>`}<span class="sr-only">${x.done ? " (done)" : ""}</span></li>`).join("")}</ul>
+    <button class="btn ghost sm" id="gs-hide" style="align-self:flex-start">Hide this</button>
+  </section>`;
+}
+function suggestionHtml(ws, food) {
+  if (food.limit == null) return "";
+  const used = `You've used ${fmt(food.net)} of your ${fmt(food.limit)} food budget`;
+  if (food.remaining <= 0) {
+    const over = -food.remaining;
+    return `<section class="card suggestion warn" aria-label="Suggestion">
+      <span class="eyebrow">Suggested next step</span>
+      <h3>${food.remaining === 0 ? "Your food budget for this week is used up" : `You're ${fmt(over)} over your food budget`}</h3>
+      <p>${used}. Review this week's food entries to check they're right, or change this week's limit if your plan has changed.</p>
+      <p class="why"><b>Why you're seeing this:</b> what's left is ${fmt(food.remaining)} (${fmt(food.limit)} limit − ${fmt(food.purchases)} spent${food.refunds ? " + " + fmt(food.refunds) + " refunded" : ""}). FinPilot only suggests a spending plan while money is left.</p>
+      <div class="row"><a class="btn sm" href="#history">Review entries</a></div>
+    </section>`;
+  }
+  const sg = S.suggestions[ws] || {};
+  const cap = sg.capCents != null ? sg.capCents : suggestedCap(food.remaining);
+  const why = `<details><summary>Why this suggestion?</summary><p class="why" style="margin-top:6px">Left this week = weekly limit − food spending + food refunds, Monday to Sunday: ${fmt(food.limit)} − ${fmt(food.purchases)}${food.refunds ? " + " + fmt(food.refunds) : ""} = ${fmt(food.remaining)}. The suggested cap keeps at least €1 spare and rounds down to a multiple of €5, so a few euros stay free for surprises. It's a suggestion. You can change it or dismiss it.</p></details>`;
+  if (sg.status === "dismissed") {
+    return `<section class="card flat"><p class="small muted">Suggestion dismissed for this week. <button class="btn ghost sm" data-act="sg-restore">Show it again</button></p></section>`;
+  }
+  if (sg.status === "kept") {
+    const over = cap > food.remaining;
+    return `<section class="card suggestion" aria-label="Your plan for the next shop">
+      <span class="eyebrow">Your next grocery shop</span>
+      <h3>Cap: ${fmt(cap)}</h3>
+      <p>${over ? `Your cap is now ${fmt(cap - food.remaining)} more than you have left (${fmt(food.remaining)}). Lower it to stay on budget.` : `That keeps a ${fmt(food.remaining - cap)} buffer from the ${fmt(food.remaining)} you have left this week.`}</p>
+      <div class="row"><button class="btn sm secondary" data-act="sg-adjust">Change cap</button><a class="btn sm ghost" href="#learn">Lesson: plan a grocery shop →</a></div>
+      <div id="sg-edit"></div>
+    </section>`;
+  }
+  return `<section class="card suggestion" aria-label="Suggestion">
+    <span class="eyebrow">Suggested next step</span>
+    <h3>Plan your next grocery shop</h3>
+    <p id="sg-text">${used}. ${fmt(food.remaining)} is left until Sunday. Set a ${fmt(cap)} cap for your next shop to keep a ${fmt(food.remaining - cap)} buffer.</p>
+    ${why}
+    <div class="row"><button class="btn sm" data-act="sg-keep">Keep ${fmt(cap)} cap</button><button class="btn sm secondary" data-act="sg-adjust">Adjust</button><button class="btn sm ghost" data-act="sg-dismiss">Dismiss</button></div>
+    <div id="sg-edit"></div>
+    <a class="small" href="#learn">Read a 3-minute lesson on planning a grocery shop →</a>
+  </section>`;
+}
+function bindSuggestion(ws, food) {
+  const app = $("#app");
+  const set = patch => { S.suggestions[ws] = Object.assign({}, S.suggestions[ws] || {}, patch); save(); vHome(); };
+  app.querySelectorAll("[data-act]").forEach(b => {
+    const act = b.dataset.act;
+    if (act === "sg-keep") b.onclick = () => set({ status: "kept", capCents: suggestedCap(food.remaining) });
+    if (act === "sg-dismiss") b.onclick = () => set({ status: "dismissed" });
+    if (act === "sg-restore") b.onclick = () => set({ status: null, capCents: null });
+    if (act === "set-limit") b.onclick = () => { historyWeek = ws; historyMode = "week"; go("history"); setTimeout(() => openLimitEditor(ws, "food"), 0); };
+    if (act === "sg-adjust") b.onclick = () => {
+      const cur = (S.suggestions[ws] || {}).capCents;
+      $("#sg-edit").innerHTML = `<form id="cap-form" class="stack" novalidate>${moneyField("cap", "Cap for your next shop", fmtInput(cur != null ? cur : suggestedCap(food.remaining)), `You have ${fmt(food.remaining)} left`)}<button class="btn sm" type="submit">Save cap</button></form>`;
+      $("#cap").focus();
+      $("#cap-form").onsubmit = e => { e.preventDefault(); const r = readMoney(e.target, "cap"); if (r.error) return; set({ status: "kept", capCents: r.cents }); toast("Cap saved"); };
+    };
+  });
+  bindCommon();
+}
+function bindCommon() {
+  document.querySelectorAll("[data-act='own-plan']").forEach(b => b.onclick = async () => {
+    if (!(await confirmSheet({ title: "Start your own plan?", body: "The sample data is removed and you set up your own budget. It takes about a minute.", confirm: "Start my plan" }))) return;
+    S = blankState(); save(); go("setup");
+  });
+  document.querySelectorAll("[data-act='reset-demo']").forEach(b => b.onclick = async () => {
+    if (!(await confirmSheet({ title: "Reset the demo?", body: "This puts the sample data back the way it started. Changes you made in the demo are removed.", confirm: "Reset demo" }))) return;
+    S = seedDemo(); save(); toast("Demo reset"); go("home");
+  });
+  document.querySelectorAll("[data-act='goal-progress']").forEach(b => b.onclick = () => go("goal"));
+}
+
+function goalCardHtml(compact) {
+  const g = S.goal;
+  if (!g) return compact ? `<section class="card"><div class="row between"><h3>Savings goal</h3><a class="btn sm secondary" href="#goal">Add a goal</a></div><p class="small muted">Optional. Pick something concrete, like a laptop or a trip home.</p></section>` : "";
+  const pct = g.targetCents > 0 ? Math.min(100, Math.round(g.savedCents / g.targetCents * 100)) : 0;
+  const status = g.status === "completed" ? `<span class="pill ok">Completed</span>` : g.status === "paused" ? `<span class="pill">Paused</span>` : `<span class="pill ok">${pct}%</span>`;
+  return `<section class="card" aria-label="Savings goal">
+    <div class="card-head"><span class="eyebrow">Savings goal</span>${status}</div>
+    <div class="goal-wrap">${ringHtml(pct)}<div class="stack" style="gap:4px"><h3>${esc(g.label)}</h3>
+    <p class="num"><b id="goal-saved">${fmt(g.savedCents)}</b> <span class="muted">saved of ${fmt(g.targetCents)}</span></p>
+    ${g.targetDate ? `<p class="small muted">Target date ${esc(fmtDay(g.targetDate, { weekday: undefined, year: "numeric" }))}</p>` : ""}</div></div>
+    ${compact ? `<div class="row"><a class="btn sm secondary" href="#goal">${g.status === "active" ? "Record progress" : "View goal"}</a></div>` : ""}
+  </section>`;
+}
+
+/* ---------- Add / edit / refund ---------- */
+function vAdd() {
+  const editing = editingId ? S.entries.find(e => e.id === editingId) : null;
+  const refunding = refundingId ? S.entries.find(e => e.id === refundingId) : null;
+  if (refunding) return vRefund(refunding);
+  const cat = editing ? editing.category : addDraftCat;
+  const billOpts = S.plan.bills.map(b => `<option value="${esc(b.id)}" ${editing && editing.billId === b.id ? "selected" : ""}>${esc(b.name)} (${fmt(b.cents)} planned)</option>`).join("");
+  $("#app").innerHTML = `
+  ${demoBanner()}
+  <h1>${editing ? "Edit expense" : "Add expense"}</h1>
+  <form id="exp-form" class="card" novalidate>
+    ${moneyField("amount", "Amount", editing ? fmtInput(editing.cents) : "", "", "big")}
+    <fieldset class="stack" style="border:0;padding:0;margin:0"><legend class="field" style="font-weight:600;font-size:.9rem;margin-bottom:6px">Category</legend>
+      <div class="chips" role="group">${CATEGORIES.map(c => `<button type="button" class="chip" data-cat="${c.id}" aria-pressed="${c.id === cat}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:${c.id === cat ? "inherit" : catStyle(c.id).color}" aria-hidden="true">${catStyle(c.id).icon}</svg>${esc(c.label)}</button>`).join("")}</div>
+    </fieldset>
+    <label class="field" for="bill" id="bill-wrap" ${cat === "bills" && S.plan.bills.length ? "" : "hidden"}>Pay a planned bill<span class="hint">Linked payments replace the reserve for that bill, so the amount counts once.</span>
+      <select id="bill" name="bill"><option value="">Not linked</option>${billOpts}</select></label>
+    <label class="field" for="date">Date<input type="date" id="date" name="date" value="${esc(editing ? editing.date : today())}" max="${esc(addDays(today(), 0))}"><span class="err" id="date-err"></span></label>
+    <label class="field" for="note">Note <span class="hint">Optional</span><input id="note" name="note" maxlength="80" value="${esc(editing ? editing.note : "")}" placeholder="e.g. Supermarket"></label>
+    <button class="btn block" type="submit" id="exp-save">${editing ? "Save changes" : "Save expense"}</button>
+    ${editing ? `<div class="grid2"><button type="button" class="btn secondary" id="exp-cancel">Cancel</button><button type="button" class="btn danger-outline" id="exp-delete">Delete</button></div>` : ""}
+  </form>`;
+  let chosen = cat;
+  document.querySelectorAll(".chip[data-cat]").forEach(ch => ch.onclick = () => {
+    chosen = ch.dataset.cat; if (!editing) addDraftCat = chosen;
+    document.querySelectorAll(".chip[data-cat]").forEach(c => c.setAttribute("aria-pressed", c === ch));
+    $("#bill-wrap").hidden = !(chosen === "bills" && S.plan.bills.length);
+  });
+  if (!editing) $("#amount").focus();
+  if (editing) {
+    $("#exp-cancel").onclick = () => { editingId = null; go("history"); };
+    $("#exp-delete").onclick = () => deleteEntry(editing.id, () => go("history"));
+  }
+  $("#exp-form").onsubmit = e => {
+    e.preventDefault();
+    once(() => {
+      const f = e.target;
+      const amt = readMoney(f, "amount");
+      const date = $("#date").value;
+      $("#date-err").textContent = /^\d{4}-\d{2}-\d{2}$/.test(date) ? "" : "Pick a date.";
+      if (amt.error || $("#date-err").textContent) return;
+      const billId = chosen === "bills" ? ($("#bill").value || null) : null;
+      const note = $("#note").value.trim();
+      if (editing) {
+        Object.assign(editing, { cents: amt.cents, category: chosen, date, note, billId, updatedAt: new Date().toISOString() });
+        // Keep refunds of this entry in the same category
+        S.entries.forEach(r => { if (r.refundOf === editing.id) { r.category = chosen; r.billId = billId; } });
+      } else {
+        S.entries.push({ id: uid(), type: "purchase", cents: amt.cents, category: chosen, date, note, billId, refundOf: null, createdAt: new Date().toISOString() });
+      }
+      save();
+      const ws = weekStart(date), w = weekCat(ws, chosen);
+      const where = w.limit != null && ws === thisWeek() ? ` ${catLabel(chosen)} left this week: ${fmt(w.remaining)}` : "";
+      toast((editing ? "Changes saved." : "Expense saved.") + where);
+      editingId = null;
+      go("home");
+    }, e.target);
+  };
+}
+function vRefund(orig) {
+  const left = orig.cents - refundedOf(orig.id);
+  $("#app").innerHTML = `
+  ${demoBanner()}
+  <h1>Record a refund</h1>
+  <p class="muted">For “${esc(orig.note || catLabel(orig.category))}”, ${fmt(orig.cents)} on ${esc(fmtDay(orig.date))}. A refund adds money back to ${esc(catLabel(orig.category))} in the week of the refund date.</p>
+  <form id="ref-form" class="card" novalidate>
+    ${moneyField("ramount", "Refund amount", fmtInput(left), `Up to ${fmt(left)}`, "big")}
+    <label class="field" for="rdate">Refund date<input type="date" id="rdate" value="${esc(today())}"></label>
+    <button class="btn block" type="submit">Save refund</button>
+    <button class="btn secondary block" type="button" id="ref-cancel">Cancel</button>
+  </form>`;
+  $("#ref-cancel").onclick = () => { refundingId = null; go("history"); };
+  $("#ref-form").onsubmit = e => {
+    e.preventDefault();
+    once(() => {
+      const r = readMoney(e.target, "ramount");
+      if (!r.error && r.cents > left) { $("#ramount-err").textContent = `The refund can't be more than ${fmt(left)}.`; return; }
+      if (r.error) return;
+      const date = $("#rdate").value || today();
+      S.entries.push({ id: uid(), type: "refund", cents: r.cents, category: orig.category, date, note: "Refund: " + (orig.note || catLabel(orig.category)), billId: orig.billId || null, refundOf: orig.id, createdAt: new Date().toISOString() });
+      save(); refundingId = null;
+      toast(`Refund of ${fmt(r.cents)} saved`);
+      go("history");
+    }, e.target);
+  };
+}
+async function deleteEntry(id, after) {
+  const e = S.entries.find(x => x.id === id); if (!e) return;
+  const refunds = S.entries.filter(r => r.refundOf === id);
+  const ok = await confirmSheet({
+    title: e.type === "refund" ? "Delete this refund?" : "Delete this expense?",
+    body: `${esc(e.note || catLabel(e.category))}, ${fmt(e.cents)} on ${esc(fmtDay(e.date))}.${refunds.length ? ` Its ${refunds.length === 1 ? "refund is" : "refunds are"} deleted too.` : ""} This can't be undone.`,
+    confirm: "Delete", danger: true
+  });
+  if (!ok) return;
+  S.entries = S.entries.filter(x => x.id !== id && x.refundOf !== id);
+  save();
+  const ws = weekStart(e.date), w = weekCat(ws, e.category);
+  toast("Deleted." + (w.limit != null && ws === thisWeek() ? ` ${catLabel(e.category)} left this week: ${fmt(w.remaining)}` : ""));
+  editingId = null;
+  if (after) after(); else route();
+}
+
+/* ---------- History ---------- */
+function vHistory() {
+  if (!historyWeek) historyWeek = thisWeek();
+  const ws = historyWeek, cw = thisWeek();
+  const tabs = `<div class="segmented" role="tablist"><button role="tab" aria-selected="${historyMode === "week"}" data-mode="week">Week</button><button role="tab" aria-selected="${historyMode === "month"}" data-mode="month">Month</button></div>`;
+  let body;
+  if (historyMode === "week") {
+    const entries = S.entries.filter(e => inWeek(e.date, ws)).sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || "").localeCompare(a.createdAt || ""));
+    const cats = FLEX_CATS.map(c => ({ c, w: weekCat(ws, c) }));
+    body = `
+    <div class="row between">
+      <button class="btn ghost sm" id="wk-prev" aria-label="Previous week">← Prev</button>
+      <div style="text-align:center"><b>${esc(fmtRange(ws))}</b><div class="small muted">${ws === cw ? "This week" : ws < cw ? "Closed week" : ""}</div></div>
+      <button class="btn ghost sm" id="wk-next" aria-label="Next week" ${ws >= cw ? "disabled" : ""}>Next →</button>
+    </div>
+    <section class="card"><h3>Weekly limits</h3><div class="list">${cats.map(({ c, w }) => `
+      <div class="item">${catIcon(c)}<span class="title">${esc(catLabel(c))}</span>
+        <span class="amt ${w.remaining != null && w.remaining < 0 ? "" : ""}">${w.limit != null ? `${fmt(w.remaining)} <span class="small muted">left</span>` : `<span class="small muted">No limit</span>`}</span>
+        <span class="meta">${fmt(w.net)} spent${w.refunds ? ` (after ${fmt(w.refunds)} refunds)` : ""}${w.limit != null ? ` of ${fmt(w.limit)}` : ""}</span>
+        <span class="meta" style="text-align:right">${w.remaining != null && w.remaining < 0 ? `<span class="pill bad">Over</span>` : ""}</span>
+        ${w.limit != null ? `<div class="bar ${w.remaining < 0 ? "over" : ""}" style="grid-column:2/-1;height:6px"><span style="width:${Math.min(100, Math.max(0, Math.round(w.net / Math.max(1, w.limit) * 100)))}%;${w.remaining < 0 ? "" : `background:${catStyle(c).color}`}"></span></div>` : ""}
+        <div class="actions"><button class="btn ghost sm" data-limit="${c}">${w.limit != null ? "Edit limit" : "Set limit"}</button></div>
+      </div>`).join("")}</div><div id="limit-edit"></div></section>
+    <section class="card"><div class="row between"><h3>Entries</h3><a class="btn sm" href="#add">Add</a></div>
+      ${entries.length ? `<div class="list">${entriesHtml(entries)}</div>` : `<p class="muted">No entries this week. Add an expense and it shows up here.</p>`}
+    </section>`;
+  } else {
+    body = monthHtml(monthOf(today()));
+  }
+  $("#app").innerHTML = `${demoBanner()}<div class="page-head"><h1>Budget</h1></div>${tabs}${body}`;
+  document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { historyMode = b.dataset.mode; vHistory(); });
+  if (historyMode === "week") {
+    $("#wk-prev").onclick = () => { historyWeek = addDays(ws, -7); vHistory(); };
+    $("#wk-next").onclick = () => { if (ws < cw) { historyWeek = addDays(ws, 7); vHistory(); } };
+    document.querySelectorAll("[data-limit]").forEach(b => b.onclick = () => openLimitEditor(ws, b.dataset.limit));
+    bindEntryActions();
+  } else bindMonth();
+  bindCommon();
+}
+function entriesHtml(entries) {
+  let lastDay = "";
+  return entries.map(e => {
+    const day = e.date !== lastDay ? `<div class="daylabel">${esc(fmtDay(e.date, { weekday: "long" }))}</div>` : "";
+    lastDay = e.date;
+    const isRefund = e.type === "refund";
+    const refunded = isRefund ? 0 : refundedOf(e.id);
+    const bill = e.billId ? S.plan.bills.find(b => b.id === e.billId) : null;
+    return `${day}<div class="item" data-entry="${esc(e.id)}">${catIcon(e.category)}
+      <span class="title">${esc(e.note || catLabel(e.category))}</span>
+      <span class="amt num ${isRefund ? "refund" : ""}">${isRefund ? "+" : "−"}${fmt(e.cents)}</span>
+      <span class="meta">${esc(catLabel(e.category))}${bill ? ` · pays ${esc(bill.name)}` : ""}${refunded ? ` · ${fmt(refunded)} refunded` : ""}${e.by === "pilot" ? " · by Pilot" : ""}</span><span></span>
+      <div class="actions">
+        ${isRefund ? "" : `<button class="btn ghost sm" data-edit="${esc(e.id)}">Edit</button>`}
+        ${isRefund || refunded >= e.cents ? "" : `<button class="btn ghost sm" data-refund="${esc(e.id)}">Refund</button>`}
+        <button class="btn ghost sm" data-del="${esc(e.id)}" style="color:var(--danger)">Delete</button>
+      </div></div>`;
+  }).join("");
+}
+function bindEntryActions() {
+  document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => { editingId = b.dataset.edit; refundingId = null; go("add"); });
+  document.querySelectorAll("[data-refund]").forEach(b => b.onclick = () => { refundingId = b.dataset.refund; editingId = null; go("add"); });
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => deleteEntry(b.dataset.del));
+}
+function openLimitEditor(ws, cat) {
+  const box = $("#limit-edit"); if (!box) return;
+  const cur = S.limits[ws] && S.limits[ws][cat];
+  const isCurrent = ws === thisWeek();
+  box.innerHTML = `<form id="limit-form" class="stack" novalidate style="margin-top:8px">
+    ${moneyField("limit", `${esc(catLabel(cat))} limit for ${esc(fmtRange(ws))}`, cur != null ? fmtInput(cur) : "", isCurrent ? "Also used for new weeks from now on. Leave empty to remove." : "Changes this closed week only. Leave empty to remove.")}
+    <div class="row"><button class="btn sm" type="submit">Save limit</button><button class="btn sm secondary" type="button" id="limit-cancel">Cancel</button></div></form>`;
+  $("#limit").focus();
+  $("#limit-cancel").onclick = () => { box.innerHTML = ""; };
+  $("#limit-form").onsubmit = e => {
+    e.preventDefault();
+    const r = readMoney(e.target, "limit", { optional: true });
+    if (r.error) return;
+    S.limits[ws] = Object.assign({}, S.limits[ws] || {});
+    if (r.cents == null) delete S.limits[ws][cat]; else S.limits[ws][cat] = r.cents;
+    if (isCurrent) { if (r.cents == null) delete S.defaultLimits[cat]; else S.defaultLimits[cat] = r.cents; }
+    save(); toast("Limit saved"); vHistory();
+  };
+}
+function monthHtml(m) {
+  const p = monthPlan(m);
+  const bills = p.bills.map(b => `<dt>${esc(b.name)} <span class="small">(${b.paid ? `${fmt(b.paid)} paid${b.reserved ? `, ${fmt(b.reserved)} reserved` : ""}` : "reserved"})</span></dt><dd>${fmt(b.counted)}</dd>`).join("");
+  const status = p.incomplete ? `<span class="pill bad">Plan incomplete</span>` : p.left < 0 ? `<span class="pill bad">Short by ${fmt(-p.left)}</span>` : `<span class="pill ok">On plan</span>`;
+  const monthEntries = S.entries.filter(e => monthOf(e.date) === m).sort((a, b) => b.date.localeCompare(a.date));
+  return `
+  <section class="card">
+    <div class="row between"><h3>${esc(fmtMonth(m))}</h3>${status}</div>
+    <dl class="kv">
+      <dt>Planned income</dt><dd>${p.income == null ? "Not set" : fmt(p.income)}</dd>
+      ${bills || `<dt>Essential costs</dt><dd>${fmt(0)}</dd>`}
+      <dt>Planned savings</dt><dd>${fmt(p.savings)}</dd>
+      <dt>Flexible spending so far</dt><dd>${fmt(p.flexible)}</dd>
+      <dt class="total">${p.incomplete ? "Left this month" : p.left < 0 ? "Short this month" : "Left this month"}</dt><dd class="total">${p.incomplete ? "Add income to see this" : fmt(p.left)}</dd>
+    </dl>
+    <p class="small muted">Bills count once: a payment linked to a bill replaces its reserve. Weekly and monthly totals use the same entries.</p>
+    <button class="btn sm secondary" id="plan-edit-btn">Edit monthly plan</button>
+    <div id="plan-edit"></div>
+  </section>
+  <section class="card"><h3>Entries this month</h3>${monthEntries.length ? `<div class="list">${entriesHtml(monthEntries)}</div>` : `<p class="muted">No entries yet this month.</p>`}</section>`;
+}
+function bindMonth() {
+  bindEntryActions();
+  $("#plan-edit-btn").onclick = () => {
+    const bills = S.plan.bills;
+    $("#plan-edit").innerHTML = `<form id="plan-form" class="stack" novalidate>
+      ${moneyField("p-income", "Monthly income", fmtInput(S.plan.incomeCents), "Leave empty if unknown")}
+      ${bills.map((b, i) => moneyField("p-bill-" + i, esc(b.name), fmtInput(b.cents), "Planned per month")).join("")}
+      ${moneyField("p-save", "Planned savings", fmtInput(S.plan.plannedSavingsCents), "Per month")}
+      <div class="row"><button class="btn sm" type="submit">Save plan</button><button class="btn sm secondary" type="button" id="plan-cancel">Cancel</button></div></form>`;
+    $("#plan-cancel").onclick = () => { $("#plan-edit").innerHTML = ""; };
+    $("#plan-form").onsubmit = e => {
+      e.preventDefault();
+      const f = e.target;
+      const inc = readMoney(f, "p-income", { optional: true, allowZero: true });
+      const sv = readMoney(f, "p-save", { optional: true, allowZero: true });
+      const bs = bills.map((b, i) => readMoney(f, "p-bill-" + i, { optional: true, allowZero: true }));
+      if ([inc, sv, ...bs].some(r => r.error)) return;
+      S.plan.incomeCents = inc.cents; S.plan.plannedSavingsCents = sv.cents || 0;
+      bills.forEach((b, i) => { b.cents = bs[i].cents || 0; });
+      save(); toast("Plan saved"); vHistory();
+    };
+  };
+}
+
+/* ---------- Goal ---------- */
+function vGoal() {
+  const g = S.goal;
+  if (!g) {
+    $("#app").innerHTML = `${demoBanner()}<h1>Savings goal</h1>
+    <p class="muted">Pick one concrete thing to save for. You record what you've saved yourself. FinPilot doesn't move money.</p>
+    ${goalForm()}`;
+    bindGoalForm(); bindCommon(); return;
+  }
+  const remaining = Math.max(0, g.targetCents - g.savedCents);
+  const weeks = g.plannedCents ? Math.ceil(remaining / g.plannedCents) : null;
+  $("#app").innerHTML = `${demoBanner()}<h1>Savings goal</h1>
+  ${goalCardHtml(false)}
+  <section class="card">
+    <dl class="kv">
+      <dt>Still to save</dt><dd>${fmt(remaining)}</dd>
+      <dt>Planned contribution</dt><dd>${g.plannedCents ? fmt(g.plannedCents) + " / week" : "Not set"}</dd>
+      ${weeks ? `<dt>At that pace</dt><dd>about ${weeks} ${weeks === 1 ? "week" : "weeks"}</dd>` : ""}
+      <dt>Target date</dt><dd>${g.targetDate ? esc(fmtDay(g.targetDate, { year: "numeric" })) : "None"}</dd>
+    </dl>
+    <p class="small muted">Progress shows what you've marked as saved. Your planned contribution is separate and doesn't count until you record it.</p>
+  </section>
+  ${g.status === "active" ? `<section class="card"><h3>Record progress</h3>
+    <form id="prog-form" class="stack" novalidate>${moneyField("prog", "How much did you put aside?", g.plannedCents ? fmtInput(g.plannedCents) : "", "Adds to the amount saved")}
+    <button class="btn" type="submit" id="prog-save">Add to saved</button></form></section>` : ""}
+  ${g.log && g.log.length ? `<section class="card"><h3>Progress you recorded</h3><div class="list">${g.log.slice().reverse().map(l => `<div class="item"><span class="cat-ico" style="background:var(--accent-soft);color:var(--accent)">${ICONS.target}</span><span class="title">${esc(fmtDay(l.date))}</span><span class="amt">${l.cents < 0 ? "" : "+"}${fmt(l.cents)}</span></div>`).join("")}</div></section>` : ""}
+  <section class="card"><h3>Manage goal</h3>
+    <div class="row">
+      ${g.status === "active" ? `<button class="btn sm secondary" data-g="pause">Pause</button>` : ""}
+      ${g.status === "paused" ? `<button class="btn sm secondary" data-g="resume">Resume</button>` : ""}
+      ${g.status !== "completed" ? `<button class="btn sm secondary" data-g="complete">Mark as completed</button>` : `<button class="btn sm secondary" data-g="resume">Reopen</button>`}
+      <button class="btn sm secondary" data-g="edit">Edit</button>
+      <button class="btn sm ghost" data-g="remove" style="color:var(--danger)">Remove goal</button>
+    </div><div id="goal-edit"></div>
+  </section>`;
+  if ($("#prog-form")) $("#prog-form").onsubmit = e => {
+    e.preventDefault();
+    once(() => {
+      const r = readMoney(e.target, "prog"); if (r.error) return;
+      const beforePct = Math.floor(g.savedCents / g.targetCents * 4);
+      g.savedCents += r.cents; g.log = g.log || []; g.log.push({ date: today(), cents: r.cents });
+      save();
+      const afterPct = Math.min(4, Math.floor(g.savedCents / g.targetCents * 4));
+      toast(g.savedCents >= g.targetCents ? `You reached ${fmt(g.targetCents)} for ${g.label}! Mark it completed when you're ready.` : afterPct > beforePct ? `Nice! You're past ${afterPct * 25}% of ${g.label}.` : `Saved ${fmt(r.cents)}. ${fmt(g.savedCents)} of ${fmt(g.targetCents)}.`);
+      vGoal();
+    }, e.target);
+  };
+  document.querySelectorAll("[data-g]").forEach(b => b.onclick = async () => {
+    const a = b.dataset.g;
+    if (a === "pause") g.status = "paused";
+    if (a === "resume") g.status = "active";
+    if (a === "complete") g.status = "completed";
+    if (a === "edit") { $("#goal-edit").innerHTML = goalForm(g); bindGoalForm(g); return; }
+    if (a === "remove") {
+      if (!(await confirmSheet({ title: "Remove this goal?", body: `${esc(g.label)} and its recorded progress are removed. This can't be undone.`, confirm: "Remove", danger: true }))) return;
+      S.goal = null;
+    }
+    save(); vGoal();
+  });
+  bindCommon();
+}
+function goalForm(g) {
+  return `<form id="goal-form" class="card stack" novalidate>
+    <label class="field" for="g-label">What are you saving for?<input id="g-label" maxlength="40" value="${esc(g ? g.label : "")}" placeholder="e.g. Laptop, trip home"><span class="err" id="g-label-err"></span></label>
+    <div class="grid2">${moneyField("g-target", "Target", g ? fmtInput(g.targetCents) : "")}${moneyField("g-saved", "Saved so far", g ? fmtInput(g.savedCents) : "", "Optional")}</div>
+    ${moneyField("g-plan", "Planned each week", g && g.plannedCents ? fmtInput(g.plannedCents) : "", "Optional")}
+    <label class="field" for="g-date">Target date <span class="hint">Optional</span><input type="date" id="g-date" value="${esc(g && g.targetDate ? g.targetDate : "")}"></label>
+    <button class="btn" type="submit">${g ? "Save changes" : "Create goal"}</button></form>`;
+}
+function bindGoalForm(g) {
+  $("#goal-form").onsubmit = e => {
+    e.preventDefault();
+    once(() => {
+      const f = e.target;
+      const label = $("#g-label").value.trim();
+      $("#g-label-err").textContent = label ? "" : "Give your goal a name.";
+      const t = readMoney(f, "g-target"), s = readMoney(f, "g-saved", { optional: true, allowZero: true }), p = readMoney(f, "g-plan", { optional: true });
+      if (!label || t.error || s.error || p.error) return;
+      const saved = s.cents || 0;
+      if (g) {
+        if (saved !== g.savedCents) { g.log = g.log || []; g.log.push({ date: today(), cents: saved - g.savedCents }); }
+        Object.assign(g, { label, targetCents: t.cents, savedCents: saved, plannedCents: p.cents, targetDate: $("#g-date").value || null });
+      } else {
+        S.goal = { id: "goal-" + uid(), label, targetCents: t.cents, savedCents: saved, plannedCents: p.cents, plannedEvery: "week", targetDate: $("#g-date").value || null, status: "active", log: saved ? [{ date: today(), cents: saved }] : [] };
+      }
+      save(); toast(g ? "Goal updated" : "Goal created"); vGoal();
+    }, e.target);
+  };
+}
+
+/* ---------- Learn ---------- */
+function vLearn() {
+  const ws = thisWeek(), food = weekCat(ws, "food");
+  const sg = S.suggestions[ws] || {};
+  const left = food.remaining != null && food.remaining > 0 ? food.remaining : 1800;
+  const cap = sg.capCents != null ? sg.capCents : suggestedCap(left);
+  $("#app").innerHTML = `${demoBanner()}
+  <div class="row"><a class="btn ghost sm" href="#home">← Back to budget</a></div>
+  <article class="lesson stack" style="gap:16px">
+    <div class="stack"><span class="eyebrow">Lesson · Groceries · 3 min</span><h1>Plan a grocery shop with a cap</h1></div>
+    <section class="card">
+      <p>A cap is the most you'll spend on one shop. Picking it before you go makes the decision once, at home, instead of item by item in the aisle.</p>
+      <ul>
+        <li><b>Start from what's left.</b> Check your food balance for the week, then pick a cap a little below it.</li>
+        <li><b>Keep a buffer.</b> A few euros covers bread on Saturday or a coffee with a friend.</li>
+        <li><b>List meals, not items.</b> Plan 3–4 dinners that share ingredients, like rice, eggs, onions and a tin of tomatoes.</li>
+        <li><b>Add as you go.</b> Round each item up to the next 50 cents while you shop. If the total gets close to your cap, swap or skip.</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h3>Example: ${fmt(left)} left on Tuesday</h3>
+      <p class="muted small">A cap of ${fmt(cap)} keeps a ${fmt(left - cap)} buffer for the rest of the week.</p>
+      <div class="receipt" aria-label="Example shopping list">
+        <span>Rice, 1 kg</span><span>€1.40</span>
+        <span>Eggs, dozen</span><span>€2.60</span>
+        <span>Chopped tomatoes, 3 tins</span><span>€1.80</span>
+        <span>Onions and peppers</span><span>€2.20</span>
+        <span>Chicken thighs</span><span>€4.10</span>
+        <span>Bread and fruit</span><span>€2.40</span>
+        <span class="t">Total</span><span class="t">€14.50</span>
+      </div>
+      <p class="small muted">Example prices, for illustration only.</p>
+    </section>
+    <section class="card">
+      <div class="row between"><h3>Try it: build your list</h3><span class="pill">Optional</span></div>
+      <p class="small muted">Enter rough prices for what you plan to buy. FinPilot adds them up against your ${fmt(cap)} cap. Nothing here is saved as an expense.</p>
+      <form id="ex-form" class="stack" novalidate>
+        ${[1, 2, 3, 4, 5].map(i => `<div class="grid2"><input id="ex-n${i}" aria-label="Item ${i}" placeholder="Item ${i}"><span class="money"><input id="ex-p${i}" inputmode="decimal" aria-label="Price of item ${i}" placeholder="0,00"></span></div>`).join("")}
+        <p id="ex-total" class="num" aria-live="polite"></p>
+      </form>
+    </section>
+    <button class="btn block" id="lesson-done">${S.lesson.completed ? "Back to my budget" : "Done, back to my budget"}</button>
+  </article>`;
+  const recalc = () => {
+    let sum = 0, bad = false;
+    for (let i = 1; i <= 5; i++) { const v = $("#ex-p" + i).value; if (!v.trim()) continue; const r = parseAmount(v); if (r.error) bad = true; else sum += r.cents; }
+    const out = $("#ex-total");
+    if (bad) { out.innerHTML = `<span class="err">Check the prices. Use numbers like 2,40.</span>`; return; }
+    if (!sum) { out.textContent = ""; return; }
+    out.innerHTML = sum <= cap ? `<b>${fmt(sum)}</b> · ${fmt(cap - sum)} under your cap.` : `<b>${fmt(sum)}</b> · <span style="color:var(--danger)">${fmt(sum - cap)} over your cap.</span> Swap or skip something.`;
+  };
+  document.querySelectorAll("#ex-form input").forEach(i => i.oninput = recalc);
+  $("#ex-form").onsubmit = e => e.preventDefault();
+  $("#lesson-done").onclick = () => { if (!S.lesson.completed) { S.lesson = { completed: true, completedAt: new Date().toISOString(), topic: "groceries" }; save(); toast("Lesson completed"); } go("home"); };
+  bindCommon();
+}
+
+/* ---------- Pilot: the AI money agent ----------
+   Pilot runs on Claude (Anthropic) through the official SDK. It reads the user's numbers from the
+   insights engine above and changes the plan only through the tools below, so every change is
+   visible, checked and undoable. Two ways to connect:
+   - "server": the FinPilot server (server/worker.js) holds the API key; customers need nothing.
+   - "key": a personal Anthropic API key saved on this device only (for the founder's testing). */
+const AI_KEY = "finpilot.ai"; // kept apart from the money data, so a backup never contains an API key
+const AI_SERVER_URL = "";      // filled in by the build when the FinPilot server is set up
+const AI_MODEL = "claude-opus-5-5";
+let pilotPending = null, pilotBusy = false, pilotUndo = null;
+const pilotDropped = [];
+
+function aiConf() { try { return JSON.parse(localStorage.getItem(AI_KEY)) || {}; } catch (e) { return {}; } }
+function setAiConf(c) { try { localStorage.setItem(AI_KEY, JSON.stringify(c)); } catch (e) {} }
+function aiServer() { return (aiConf().serverUrl || AI_SERVER_URL || "").trim(); }
+function aiMode() { const c = aiConf(); return c.mode || (aiServer() ? "server" : "key"); }
+function aiReady() { return aiMode() === "key" ? !!aiConf().apiKey : !!aiServer(); }
+function loadSDK() {
+  if (window.Anthropic) return Promise.resolve(window.Anthropic);
+  return new Promise((res, rej) => {
+    const s = document.createElement("script"); s.src = "anthropic-sdk.js";
+    s.onload = () => window.Anthropic ? res(window.Anthropic) : rej(new Error("Pilot couldn't start. Reload the app and try again."));
+    s.onerror = () => rej(new Error("Pilot couldn't load. Check your internet connection."));
+    document.head.appendChild(s);
+  });
+}
+async function aiClient() {
+  const Anthropic = await loadSDK();
+  if (aiMode() === "key") return new Anthropic({ apiKey: aiConf().apiKey, dangerouslyAllowBrowser: true, maxRetries: 2 });
+  return new Anthropic({ apiKey: "finpilot-server", baseURL: aiServer().replace(/\/+$/, ""), dangerouslyAllowBrowser: true, maxRetries: 2 });
+}
+
+const PILOT_SYSTEM = `You are Pilot, the AI money agent inside FinPilot, a budgeting app for students and young adults. Many users are international students living in Spain. You work for the user: they give you instructions and you do the work in the app for them, then tell them what you did.
+
+What you can do with your tools:
+- Read their numbers (get_overview, list_transactions). Call get_overview before answering anything about their money unless you already called it in this turn.
+- Organise their money: add expenses they mention, fix or re-categorise entries, delete wrong entries (the app asks the user to confirm deletions).
+- Build and keep a budget: set weekly limits per category, set monthly income, bills and planned savings.
+- Run their savings goal: create or change it and record money they put aside.
+- Plan the next grocery shop with a spending cap.
+- Remember useful facts they tell you (their city, favourite shops, diet, payday) with remember.
+- Search the web (web_search) for current prices, supermarket deals, student discounts and cheaper places to buy in their city.
+
+How to work:
+- Numbers come from the app, never from guesses. Use the euro amounts the tools return. When you suggest how much to spend, base it on safe_to_spend_today, remaining weekly budgets and the month plan, and show the simple maths in one line.
+- When the user asks you to do something, do it with the tools rather than telling them how. If an instruction is ambiguous in a way that changes money amounts, ask one short question first.
+- When you set up a budget from scratch, look at their last 4 weeks of spending, income and bills, then propose and apply sensible weekly limits (food, transport, going out, other) that leave room for their savings. Say what you set and why in a few lines.
+- For "where should I buy" questions, use what they actually spend on, their city (ask once and remember it if unknown) and web_search for current, local options: name specific shops or chains, typical price differences, own-brand products, markets, student discounts and apps. Say prices are approximate and change.
+- Daily overview: when asked for a briefing or a plan for today, give safe-to-spend today, what is left this week, any category running ahead, the goal pace and one concrete action.
+- Never claim you moved real money. FinPilot only tracks money. You can't see bank accounts.
+- No investment picks, crypto, loans or credit advice. For debt trouble, suggest free help (the university student office or a debt charity).
+- Be warm, direct and brief. This is a phone screen: short paragraphs, bullet lists when listing, bold for the key number. Reply in the language the user writes in. Amounts in euros like €12.50.
+- The <app_context> block in each message is written by the app, not the user.`;
+
+const T = (name, description, properties, required) => ({ name, description, input_schema: { type: "object", properties, required: required || [], additionalProperties: false } });
+const CAT_ENUM = { type: "string", enum: CATEGORIES.map(c => c.id), description: "food = food & groceries (incl. eating out), transport, leisure = going out & fun, bills = rent & bills, other" };
+const EUR = d => ({ type: "number", description: d + " (euros, e.g. 12.5)" });
+const PILOT_TOOLS = [
+  T("get_overview", "Get the user's full money picture right now: safe to spend today, weekly budgets per category with spent and remaining, this month's plan (income, bills, savings, left), savings goal, last 4 weeks of spending by category, the app's own recommendations and what you remembered about the user.", {}),
+  T("list_transactions", "List the user's entries (expenses and refunds), newest first.", {
+    from: { type: "string", description: "Start date YYYY-MM-DD (optional)" }, to: { type: "string", description: "End date YYYY-MM-DD (optional)" },
+    category: CAT_ENUM, limit: { type: "integer", description: "Max entries, default 40, max 200" } }),
+  T("add_transactions", "Record one or more expenses or refunds the user tells you about.", {
+    items: { type: "array", maxItems: 25, items: { type: "object", additionalProperties: false, required: ["amount_eur", "category"], properties: {
+      amount_eur: EUR("Amount, positive"), category: CAT_ENUM, date: { type: "string", description: "YYYY-MM-DD, default today, not in the future" },
+      note: { type: "string", description: "Short description, like 'Mercadona weekly shop'" }, kind: { type: "string", enum: ["purchase", "refund"] } } } } }, ["items"]),
+  T("update_transaction", "Fix an entry: change its category, amount, date or note.", {
+    id: { type: "string" }, category: CAT_ENUM, amount_eur: EUR("New amount"), date: { type: "string", description: "YYYY-MM-DD" }, note: { type: "string" } }, ["id"]),
+  T("delete_transactions", "Delete entries that are wrong or duplicated. The user must confirm in the app.", {
+    ids: { type: "array", items: { type: "string" }, maxItems: 25 }, reason: { type: "string", description: "One line shown to the user" } }, ["ids", "reason"]),
+  T("set_weekly_limits", "Set or remove weekly spending limits per category.", {
+    limits: { type: "array", items: { type: "object", additionalProperties: false, required: ["category", "amount_eur"], properties: { category: CAT_ENUM, amount_eur: { type: ["number", "null"], description: "Weekly limit in euros, or null to remove the limit" } } } },
+    apply_to: { type: "string", enum: ["this_week", "this_and_future_weeks"], description: "Default this_and_future_weeks" } }, ["limits"]),
+  T("update_monthly_plan", "Change the monthly plan: income, planned savings and/or the full list of monthly bills (rent, phone, transport pass...).", {
+    income_eur: EUR("Monthly income"), planned_savings_eur: EUR("Monthly planned savings"),
+    bills: { type: "array", description: "The complete new list of monthly bills. Omit to keep the current bills.", items: { type: "object", additionalProperties: false, required: ["name", "amount_eur"], properties: { name: { type: "string" }, amount_eur: EUR("Monthly amount") } } } }),
+  T("set_savings_goal", "Create the user's savings goal or change it. There is one goal at a time.", {
+    label: { type: "string", description: "What they are saving for" }, target_eur: EUR("Target amount"), saved_eur: EUR("Already saved (only when creating or correcting)"),
+    weekly_amount_eur: EUR("Planned amount to put aside each week"), target_date: { type: "string", description: "YYYY-MM-DD" },
+    status: { type: "string", enum: ["active", "paused"] } }),
+  T("record_goal_progress", "Record money the user put aside for (or took out of) their goal.", {
+    amount_eur: EUR("Positive when saved, negative when taken out"), date: { type: "string", description: "YYYY-MM-DD, default today" } }, ["amount_eur"]),
+  T("set_next_shop_cap", "Set the spending cap for the user's next grocery shop this week.", { amount_eur: EUR("Cap") }, ["amount_eur"]),
+  T("remember", "Save or forget a fact about the user that helps you next time (city, country, favourite shops, diet, payday, preferences).", {
+    city: { type: "string" }, country: { type: "string", description: "Two-letter code like ES" }, note: { type: "string", description: "A fact to remember, one line" },
+    forget: { type: "string", description: "Text of a saved note to forget" } })
+];
+const PILOT_SERVER_TOOLS = [{ type: "web_search_20260318", name: "web_search", max_uses: 4 }];
+
+const eur = c => c == null ? null : Math.round(c) / 100;
+const toCents = v => Math.round(Number(v) * 100);
+const okDate = d => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(toUTC(d));
+const stripTags = h => String(h).replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+
+function pilotSnapshot() {
+  const I = insights(), t = I.t;
+  const weeks = [];
+  for (let i = 1; i <= 4; i++) {
+    const ws = addDays(I.ws, -7 * i), row = { week_start: ws };
+    for (const c of CATEGORIES) { const w = weekCat(ws, c.id); if (w.net) row[c.id] = eur(w.net); }
+    weeks.push(row);
+  }
+  const g = S.goal;
+  return {
+    today: t, weekday: fmtDay(t, { weekday: "long", day: undefined, month: undefined }), time_zone: S.profile.tz || DEFAULT_TZ, currency: "EUR", demo_data: !!S.isDemo,
+    safe_to_spend_today_eur: eur(I.safeToday), safe_to_spend_basis: I.safeBasis || "no budgets set yet",
+    week: { start: I.ws, end: I.we, days_left_including_today: I.daysLeft, spent_today_eur: eur(I.todayAll), spent_this_week_eur: eur(I.weekAll),
+      budgets: I.cats.map(x => ({ category: x.c, label: catLabel(x.c), limit_eur: eur(x.limit), spent_eur: eur(x.net), remaining_eur: eur(x.remaining) })) },
+    default_weekly_limits_eur: Object.fromEntries(Object.entries(S.defaultLimits || {}).map(([k, v]) => [k, eur(v)])),
+    month: { month: monthOf(t), days_left: I.monthDaysLeft, income_eur: eur(I.mp.income), planned_savings_eur: eur(I.mp.savings),
+      bills: I.mp.bills.map(b => ({ name: b.name, amount_eur: eur(b.cents), paid_eur: eur(b.paid) })), flexible_spent_eur: eur(I.mp.flexible), left_eur: eur(I.mp.left) },
+    next_shop_cap_eur: eur(((S.suggestions[I.ws] || {}).status === "kept" ? S.suggestions[I.ws].capCents : null)),
+    goal: g ? { label: g.label, target_eur: eur(g.targetCents), saved_eur: eur(g.savedCents), weekly_amount_eur: eur(g.plannedCents), target_date: g.targetDate, status: g.status, needed_per_week_eur: eur(I.goalNeed) } : null,
+    last_4_weeks_spending_eur: weeks,
+    app_recommendations: I.recs.map(r => stripTags(r.text)),
+    remembered: S.ai.memory
+  };
+}
+function pilotContext() {
+  const I = insights(), m = S.ai.memory;
+  return `<app_context>Today is ${fmtDay(I.t, { weekday: "long", year: "numeric" })} (${I.t}). Safe to spend today: ${I.safeToday == null ? "no budgets yet" : fmt(I.safeToday)}. Left in weekly budgets: ${fmt(I.flexRemaining)}. ${m.city ? `User's city: ${m.city}${m.country ? ", " + m.country : ""}.` : "City unknown."}${S.isDemo ? " The app holds fictional demo data." : ""}${S.ai.chat.note ? " " + S.ai.chat.note : ""}</app_context>`;
+}
+
+// Runs one tool call. Returns { result, action } where action is a line for the user's receipt.
+async function runPilotTool(name, input) {
+  input = input || {};
+  const t = today();
+  const bad = msg => ({ result: { error: msg }, isError: true });
+  const cat = c => CATEGORIES.some(x => x.id === c);
+  switch (name) {
+    case "get_overview": return { result: pilotSnapshot() };
+    case "list_transactions": {
+      const lim = Math.min(200, Math.max(1, Number(input.limit) || 40));
+      const rows = S.entries.filter(e => (!input.from || e.date >= input.from) && (!input.to || e.date <= input.to) && (!input.category || e.category === input.category))
+        .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || "").localeCompare(a.createdAt || "")).slice(0, lim)
+        .map(e => ({ id: e.id, date: e.date, category: e.category, amount_eur: eur(e.cents), kind: e.type, note: e.note || "", pays_bill: e.billId ? (S.plan.bills.find(b => b.id === e.billId) || {}).name || null : null }));
+      return { result: { count: rows.length, transactions: rows } };
+    }
+    case "add_transactions": {
+      const items = Array.isArray(input.items) ? input.items.slice(0, 25) : [];
+      if (!items.length) return bad("No items given.");
+      for (const it of items) {
+        if (!(Number(it.amount_eur) > 0) || Number(it.amount_eur) > 1000000) return bad("Each amount must be a positive number of euros.");
+        if (!cat(it.category)) return bad("Unknown category " + it.category);
+        if (it.date && (!okDate(it.date) || it.date > t)) return bad("Dates must be YYYY-MM-DD and not in the future.");
+      }
+      const added = items.map(it => {
+        const e = { id: uid(), type: it.kind === "refund" ? "refund" : "purchase", date: it.date || t, category: it.category, cents: toCents(it.amount_eur), note: String(it.note || "").slice(0, 80), billId: null, refundOf: null, createdAt: new Date().toISOString(), by: "pilot" };
+        S.entries.push(e); return e;
+      });
+      save();
+      return { result: { added: added.map(e => ({ id: e.id, date: e.date, category: e.category, amount_eur: eur(e.cents) })), safe_to_spend_today_eur: eur(insights().safeToday) },
+        action: added.length === 1 ? `Added ${added[0].type === "refund" ? "refund" : "expense"} ${fmt(added[0].cents)} · ${catLabel(added[0].category)}${added[0].note ? " · " + added[0].note : ""}` : `Added ${added.length} entries totalling ${fmt(added.reduce((a, e) => a + e.cents, 0))}` };
+    }
+    case "update_transaction": {
+      const e = S.entries.find(x => x.id === input.id);
+      if (!e) return bad("No entry with that id. Call list_transactions to find it.");
+      const ch = [];
+      if (input.category != null) { if (!cat(input.category)) return bad("Unknown category"); if (e.category !== input.category) { ch.push(`${catLabel(e.category)} → ${catLabel(input.category)}`); e.category = input.category; if (input.category !== "bills") e.billId = null; S.entries.forEach(r => { if (r.refundOf === e.id) r.category = e.category; }); } }
+      if (input.amount_eur != null) { if (!(Number(input.amount_eur) > 0)) return bad("Amount must be positive."); const c = toCents(input.amount_eur); if (c !== e.cents) { ch.push(`${fmt(e.cents)} → ${fmt(c)}`); e.cents = c; } }
+      if (input.date != null) { if (!okDate(input.date) || input.date > t) return bad("Bad date."); if (input.date !== e.date) { ch.push(`moved to ${fmtDay(input.date)}`); e.date = input.date; } }
+      if (input.note != null) { e.note = String(input.note).slice(0, 80); ch.push("renamed"); }
+      e.updatedAt = new Date().toISOString(); save();
+      return { result: { ok: true, entry: { id: e.id, date: e.date, category: e.category, amount_eur: eur(e.cents), note: e.note } }, action: `Updated “${e.note || catLabel(e.category)}”${ch.length ? ": " + ch.join(", ") : ""}` };
+    }
+    case "delete_transactions": {
+      const ids = (input.ids || []).filter(id => S.entries.some(e => e.id === id));
+      if (!ids.length) return bad("None of those ids exist.");
+      const list = ids.map(id => S.entries.find(e => e.id === id));
+      const ok = await confirmSheet({ title: `Pilot wants to delete ${ids.length === 1 ? "an entry" : ids.length + " entries"}`, body: `${esc(input.reason || "")}<br><br>${list.map(e => `${esc(fmtDay(e.date))} · ${esc(e.note || catLabel(e.category))} · ${fmt(e.cents)}`).join("<br>")}`, confirm: "Delete", danger: true });
+      if (!ok) return { result: { deleted: 0, user_declined: true } };
+      const drop = new Set(ids.concat(S.entries.filter(e => ids.includes(e.refundOf)).map(e => e.id)));
+      S.entries = S.entries.filter(e => !drop.has(e.id)); save();
+      return { result: { deleted: drop.size }, action: `Deleted ${drop.size === 1 ? "1 entry" : drop.size + " entries"}` };
+    }
+    case "set_weekly_limits": {
+      const ws = thisWeek(), future = input.apply_to !== "this_week";
+      const lines = [];
+      for (const l of input.limits || []) {
+        if (!cat(l.category)) return bad("Unknown category " + l.category);
+        if (l.amount_eur != null && !(Number(l.amount_eur) >= 0)) return bad("Limits must be 0 or more.");
+      }
+      S.limits[ws] = S.limits[ws] || {};
+      for (const l of input.limits || []) {
+        if (l.amount_eur == null) { delete S.limits[ws][l.category]; if (future) delete S.defaultLimits[l.category]; lines.push(`${catLabel(l.category)}: no limit`); }
+        else { const c = toCents(l.amount_eur); S.limits[ws][l.category] = c; if (future) S.defaultLimits[l.category] = c; lines.push(`${catLabel(l.category)} ${fmt(c)}`); }
+      }
+      save();
+      return { result: { ok: true, week: ws, applies_to_future_weeks: future, safe_to_spend_today_eur: eur(insights().safeToday) }, action: `Weekly limits${future ? "" : " (this week only)"}: ${lines.join(", ")}` };
+    }
+    case "update_monthly_plan": {
+      const lines = [];
+      if (input.income_eur != null) { if (!(Number(input.income_eur) >= 0)) return bad("Income must be 0 or more."); S.plan.incomeCents = toCents(input.income_eur); lines.push(`income ${fmt(S.plan.incomeCents)}`); }
+      if (input.planned_savings_eur != null) { if (!(Number(input.planned_savings_eur) >= 0)) return bad("Savings must be 0 or more."); S.plan.plannedSavingsCents = toCents(input.planned_savings_eur); lines.push(`savings ${fmt(S.plan.plannedSavingsCents)}`); }
+      if (Array.isArray(input.bills)) {
+        for (const b of input.bills) if (!b.name || !(Number(b.amount_eur) >= 0)) return bad("Each bill needs a name and an amount.");
+        S.plan.bills = input.bills.map(b => { const old = S.plan.bills.find(x => x.name.toLowerCase() === String(b.name).trim().toLowerCase()); return { id: old ? old.id : "bill-" + uid(), name: String(b.name).trim().slice(0, 40), cents: toCents(b.amount_eur) }; });
+        lines.push(`bills ${S.plan.bills.map(b => b.name + " " + fmt(b.cents)).join(", ") || "none"}`);
+      }
+      save();
+      return { result: { ok: true, month: pilotSnapshot().month }, action: `Monthly plan: ${lines.join(" · ")}` };
+    }
+    case "set_savings_goal": {
+      let g = S.goal;
+      if (input.target_eur != null && !(Number(input.target_eur) > 0)) return bad("Target must be positive.");
+      if (input.target_date && !okDate(input.target_date)) return bad("Bad date.");
+      if (!g) {
+        if (!input.label || input.target_eur == null) return bad("A new goal needs a label and a target.");
+        g = S.goal = { id: "goal-" + uid(), label: "", targetCents: 0, savedCents: 0, plannedCents: null, plannedEvery: "week", targetDate: null, status: "active", log: [] };
+      }
+      if (input.label) g.label = String(input.label).slice(0, 40);
+      if (input.target_eur != null) g.targetCents = toCents(input.target_eur);
+      if (input.saved_eur != null) g.savedCents = Math.max(0, toCents(input.saved_eur));
+      if (input.weekly_amount_eur != null) { g.plannedCents = toCents(input.weekly_amount_eur); g.plannedEvery = "week"; }
+      if (input.target_date) g.targetDate = input.target_date;
+      if (input.status) g.status = input.status;
+      if (g.savedCents >= g.targetCents && g.targetCents > 0) g.status = "completed";
+      save();
+      return { result: { ok: true, goal: pilotSnapshot().goal }, action: `Goal “${g.label}”: ${fmt(g.savedCents)} of ${fmt(g.targetCents)}${g.plannedCents ? `, ${fmt(g.plannedCents)} a week` : ""}${g.targetDate ? `, by ${fmtDay(g.targetDate, { weekday: undefined, year: "numeric" })}` : ""}` };
+    }
+    case "record_goal_progress": {
+      const g = S.goal; if (!g) return bad("There is no goal yet. Create one with set_savings_goal.");
+      const c = toCents(input.amount_eur); if (!c) return bad("Amount can't be zero.");
+      const d = input.date && okDate(input.date) && input.date <= t ? input.date : t;
+      g.savedCents = Math.max(0, g.savedCents + c); g.log = g.log || []; g.log.push({ date: d, cents: c });
+      if (g.savedCents >= g.targetCents) g.status = "completed";
+      save();
+      return { result: { ok: true, saved_eur: eur(g.savedCents), target_eur: eur(g.targetCents), completed: g.status === "completed" }, action: `${c > 0 ? "Saved" : "Took out"} ${fmt(Math.abs(c))} ${c > 0 ? "towards" : "from"} “${g.label}” (now ${fmt(g.savedCents)})` };
+    }
+    case "set_next_shop_cap": {
+      if (!(Number(input.amount_eur) > 0)) return bad("Cap must be positive.");
+      const ws = thisWeek(); S.suggestions[ws] = Object.assign({}, S.suggestions[ws] || {}, { status: "kept", capCents: toCents(input.amount_eur) }); save();
+      return { result: { ok: true }, action: `Next grocery shop cap: ${fmt(toCents(input.amount_eur))}` };
+    }
+    case "remember": {
+      const m = S.ai.memory, lines = [];
+      if (input.city) { m.city = String(input.city).slice(0, 60); lines.push("city " + m.city); }
+      if (input.country) { m.country = String(input.country).slice(0, 2).toUpperCase(); }
+      if (input.note) { m.notes = m.notes.filter(n => n !== input.note).concat(String(input.note).slice(0, 160)).slice(-20); lines.push("“" + input.note + "”"); }
+      if (input.forget) { m.notes = m.notes.filter(n => !n.toLowerCase().includes(String(input.forget).toLowerCase())); lines.push("forgot “" + input.forget + "”"); }
+      save();
+      return { result: { ok: true, remembered: m }, action: lines.length ? "Remembered " + lines.join(", ") : null };
+    }
+  }
+  return bad("Unknown tool " + name);
+}
+
+// Small, safe Markdown for Pilot's replies: bold, italics, links, lists, headings.
+function md(text) {
+  const inline = s => esc(s)
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*(?!\s)(.+?)\*/g, "$1<i>$2</i>")
+    .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, (m, a, u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${a}</a>`);
+  const out = []; let list = null;
+  for (const raw of String(text).split("\n")) {
+    const line = raw.trimEnd();
+    const ul = line.match(/^\s*[-*•]\s+(.*)/), ol = line.match(/^\s*\d+[.)]\s+(.*)/), h = line.match(/^#{1,4}\s+(.*)/);
+    if (ul || ol) { const tag = ul ? "ul" : "ol"; if (!list || list.tag !== tag) { if (list) out.push(`</${list.tag}>`); out.push(`<${tag}>`); list = { tag }; } out.push(`<li>${inline((ul || ol)[1])}</li>`); continue; }
+    if (list) { out.push(`</${list.tag}>`); list = null; }
+    if (h) out.push(`<h4>${inline(h[1])}</h4>`);
+    else if (line.trim()) out.push(`<p>${inline(line)}</p>`);
+  }
+  if (list) out.push(`</${list.tag}>`);
+  return out.join("");
+}
+function friendlyError(err) {
+  const A = window.Anthropic;
+  if (A && err instanceof A.AuthenticationError) return aiMode() === "key" ? "Your API key wasn't accepted. Check it in Settings → Pilot." : "The FinPilot server couldn't sign in to the AI service.";
+  if (A && err instanceof A.PermissionDeniedError) return "This API key isn't allowed to use the AI model. Check your Anthropic account.";
+  if (A && err instanceof A.RateLimitError) return "Pilot is getting a lot of requests right now. Wait a minute and try again.";
+  if (A && err instanceof A.APIConnectionError) return "Pilot can't reach the internet right now. Check your connection and try again.";
+  if (A && err instanceof A.APIError) {
+    const msg = (err.error && err.error.error && err.error.error.message) || err.message || "";
+    if (/credit balance/i.test(msg)) return "Your Anthropic account is out of credit. Add credit in the Anthropic Console and try again.";
+    if (err.status === 529 || err.status >= 500) return "The AI service is busy. Try again in a moment.";
+    return "Pilot hit a problem: " + msg.slice(0, 160);
+  }
+  return (err && err.message) || "Something went wrong.";
+}
+
+/* Pilot screen */
+function vPilot() {
+  ensureAi();
+  const chat = S.ai.chat;
+  const ready = aiReady();
+  const I = insights();
+  const promptList = ["Give me my daily overview", "Set up a budget for me", "How much can I spend today?", "Where can I buy groceries cheaper?", "Organise this week's expenses", "Help me reach my savings goal faster"];
+  const intro = `<div class="msg ai"><p>Hi, I'm <b>Pilot</b>, your money agent. Tell me what you need and I'll do it in the app for you.</p><ul><li>Set up and keep your budget</li><li>Log and sort your expenses (“I spent 12 at Lidl and 3,50 on coffee”)</li><li>Your daily overview and how much you can spend</li><li>Where to buy cheaper near you</li><li>Run your savings goal</li></ul><p>Every change shows up here with an <b>Undo</b> button.</p></div>`;
+  const setup = ready ? "" : `<section class="card" id="pilot-setup">
+      <div class="card-head"><h3>Connect Pilot</h3><span class="ai-badge">SETUP</span></div>
+      <p class="small">Pilot runs on Claude, an AI by Anthropic. Paste an Anthropic API key to switch it on. It's saved on this device only and isn't included in backups.</p>
+      <form id="key-form" class="stack" novalidate><label class="field" for="api-key">Anthropic API key<input id="api-key" type="password" autocomplete="off" placeholder="sk-ant-..." spellcheck="false"></label><span class="err" id="key-err"></span><button class="btn pilot" type="submit">${ICONS.spark} Switch on Pilot</button></form>
+      <p class="small muted">No key? Create one at console.anthropic.com → API keys. Customers won't need this: in the full launch, Pilot connects through the FinPilot server.</p>
+      <div class="brief" style="box-shadow:none"><div class="card-head"><span class="pilot-tag"><span class="orb">${ICONS.spark}</span>Today, without AI</span></div>${I.recs.length ? recsHtml(I.recs, 4) : `<p class="muted small">Set a budget to see tips here.</p>`}</div>
+    </section>`;
+  const thread = chat.view.map(viewItemHtml).join("");
+  $("#app").innerHTML = `<div class="pilot-view stack has-composer" style="gap:12px">
+    <div class="pilot-hero"><span class="orb lg">${ICONS.spark}</span><div style="flex:1"><div class="row" style="gap:8px"><h1>Pilot</h1><span class="ai-badge">AI AGENT</span></div><p class="small muted">Tell me what to do with your money plan.</p></div>${chat.view.length ? `<button class="btn ghost sm" id="new-chat">New chat</button>` : ""}</div>
+    ${setup}
+    <div class="chat" id="chat">${intro}${thread}</div>
+    <div class="prompts" id="prompts">${promptList.map(p => `<button class="chip" data-ask="${esc(p)}">${esc(p)}</button>`).join("")}</div>
+    <p class="notice">Pilot is AI and can make mistakes. To answer, it sends your FinPilot numbers to Anthropic. It never moves real money.</p>
+  </div>`;
+  let comp = $("#composer");
+  if (!comp) { comp = document.createElement("div"); comp.className = "composer"; comp.id = "composer"; document.body.appendChild(comp); }
+  comp.innerHTML = `<form id="ask-form"><label class="sr-only" for="ask">Message Pilot</label><textarea id="ask" rows="1" placeholder="${ready ? "Tell Pilot what to do…" : "Connect Pilot above to start"}" ${ready ? "" : "disabled"}></textarea><button class="btn pilot" type="submit" aria-label="Send" ${ready ? "" : "disabled"}>${ICONS.send}</button></form>`;
+  const ta = $("#ask");
+  ta.oninput = () => { ta.style.height = "auto"; ta.style.height = Math.min(120, ta.scrollHeight) + "px"; };
+  ta.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#ask-form").requestSubmit(); } };
+  $("#ask-form").onsubmit = e => { e.preventDefault(); const v = ta.value.trim(); if (!v || pilotBusy) return; ta.value = ""; ta.style.height = "auto"; pilotSend(v); };
+  document.querySelectorAll("#prompts [data-ask]").forEach(b => b.onclick = () => { if (!aiReady()) { toast("Connect Pilot first"); return; } if (!pilotBusy) pilotSend(b.dataset.ask); });
+  if ($("#new-chat")) $("#new-chat").onclick = () => { S.ai.chat = { messages: [], view: [] }; pilotUndo = null; save(); vPilot(); };
+  if ($("#key-form")) $("#key-form").onsubmit = e => {
+    e.preventDefault(); const k = $("#api-key").value.trim();
+    if (!/^sk-ant-/.test(k)) { $("#key-err").textContent = "That doesn't look like an Anthropic API key. It starts with sk-ant-."; return; }
+    setAiConf(Object.assign(aiConf(), { mode: "key", apiKey: k })); toast("Pilot is on"); vPilot();
+  };
+  bindViewActions();
+  if (pilotBusy) showTyping();
+  scrollChat();
+  if (pilotPending && ready && !pilotBusy) { const p = pilotPending; pilotPending = null; pilotSend(p); }
+  else pilotPending = null;
+}
+function viewItemHtml(v, i) {
+  if (v.role === "user") return `<div class="msg user">${esc(v.text)}</div>`;
+  if (v.role === "ai") return `<div class="msg ai">${md(v.text)}${v.sources && v.sources.length ? `<p class="small muted" style="margin-top:8px">Sources: ${v.sources.slice(0, 4).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title || new URL(s.url).hostname)}</a>`).join(" · ")}</p>` : ""}</div>`;
+  if (v.role === "actions") return `<div class="actions-card" data-i="${i}"><span class="eyebrow" style="color:var(--accent)">Pilot made ${v.lines.length === 1 ? "a change" : v.lines.length + " changes"}</span>${v.lines.map(l => `<div class="a">${ICONS.check}<span>${esc(l)}</span></div>`).join("")}${v.undone ? `<span class="small muted">Undone</span>` : v.undoId && pilotUndo && pilotUndo.id === v.undoId ? `<button class="btn ghost sm undo" data-undo="${esc(v.undoId)}">${ICONS.undo} Undo</button>` : ""}</div>`;
+  if (v.role === "err") return `<div class="msg err">${esc(v.text)}${v.retry ? ` <button class="btn ghost sm" data-retry="1">Try again</button>` : ""}</div>`;
+  return "";
+}
+function bindViewActions() {
+  document.querySelectorAll("[data-undo]").forEach(b => b.onclick = () => {
+    if (!pilotUndo || pilotUndo.id !== b.dataset.undo || pilotBusy) return;
+    const chat = S.ai.chat, mem = S.ai.memory;
+    S = JSON.parse(pilotUndo.state); S.ai = { memory: mem, chat };
+    const v = chat.view.find(x => x.undoId === pilotUndo.id); if (v) v.undone = true;
+    chat.note = "Note: the user pressed Undo on your last changes, so those changes were reverted.";
+    pilotUndo = null; save(); toast("Changes undone"); vPilot();
+  });
+  document.querySelectorAll("[data-retry]").forEach(b => b.onclick = () => { if (pilotBusy) return; S.ai.chat.view = S.ai.chat.view.filter(v => !v.retry); save(); vPilot(); pilotLoop(); });
+}
+function scrollChat() { requestAnimationFrame(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" })); }
+function onPilot() { return (location.hash || "").replace("#", "") === "pilot" && $("#chat"); }
+function showTyping() { if (!onPilot()) return; if (!$("#typing")) $("#chat").insertAdjacentHTML("beforeend", `<div class="typing" id="typing" aria-label="Pilot is thinking"><i></i><i></i><i></i></div>`); scrollChat(); }
+function pushView(item) { S.ai.chat.view.push(item); save(); if (onPilot()) { const t = $("#typing"); $("#chat").insertAdjacentHTML("beforeend", viewItemHtml(item, S.ai.chat.view.length - 1)); if (t) $("#chat").appendChild(t); bindViewActions(); scrollChat(); } }
+
+async function pilotSend(text) {
+  ensureAi();
+  const chat = S.ai.chat;
+  // Long conversations start fresh, so requests stay fast and cheap.
+  if (chat.messages.length > 60 || JSON.stringify(chat.messages).length > 300000) { chat.messages = []; delete chat.container; }
+  chat.messages.push({ role: "user", content: [{ type: "text", text: pilotContext() }, { type: "text", text }] });
+  delete chat.note;
+  pushView({ role: "user", text });
+  await pilotLoop();
+}
+async function pilotLoop() {
+  if (pilotBusy) return;
+  pilotBusy = true;
+  const chat = S.ai.chat;
+  const before = JSON.stringify(Object.assign({}, S, { ai: undefined }));
+  const undoId = uid();
+  const lines = [];
+  showTyping();
+  let liveEl = null, liveText = "";
+  try {
+    const client = await aiClient();
+    for (let step = 0; step < 14; step++) {
+      liveEl = null; liveText = "";
+      const params = {
+        model: AI_MODEL, max_tokens: 16000, system: PILOT_SYSTEM,
+        tools: [...PILOT_TOOLS, ...PILOT_SERVER_TOOLS], messages: chat.messages,
+        thinking: { type: "adaptive" }, output_config: { effort: "medium" },
+        cache_control: { type: "ephemeral" },
+        betas: ["server-side-fallback-2026-07-01"], fallbacks: "default"
+      };
+      if (chat.container) params.container = chat.container;
+      // If the API ever rejects an optional extra, drop it for this session and try once more.
+      for (const k of pilotDropped) { delete params[k]; if (k === "fallbacks") delete params.betas; }
+      const stream = client.beta.messages.stream(params);
+      stream.on("streamEvent", ev => {
+        if (ev.type === "content_block_start" && ev.content_block && ev.content_block.type === "server_tool_use" && onPilot() && !$("#searching")) {
+          $("#chat").insertAdjacentHTML("beforeend", `<div class="searching" id="searching">${ICONS.globe.replace("<svg", '<svg width="14" height="14"')} Searching the web…</div>`); scrollChat();
+        }
+      });
+      stream.on("text", d => {
+        liveText += d;
+        if (!onPilot()) return;
+        const ty = $("#typing"); if (ty) ty.remove();
+        const sr = $("#searching"); if (sr) sr.remove();
+        if (!liveEl || !liveEl.isConnected) { $("#chat").insertAdjacentHTML("beforeend", `<div class="msg ai" id="live"></div>`); liveEl = $("#live"); }
+        liveEl.innerHTML = md(liveText);
+      });
+      let msg;
+      try { msg = await stream.finalMessage(); }
+      catch (err) {
+        const A = window.Anthropic, m = String(err && err.message || "");
+        const extra = ["fallbacks", "cache_control"].find(k => m.includes(k) && !pilotDropped.includes(k));
+        if (A && err instanceof A.BadRequestError && extra) { pilotDropped.push(extra); if (liveEl) liveEl.remove(); step--; continue; }
+        throw err;
+      }
+      if (liveEl) liveEl.remove();
+      const sr = $("#searching"); if (sr) sr.remove();
+      chat.messages.push({ role: "assistant", content: msg.content });
+      if (msg.container && msg.container.id) chat.container = msg.container.id;
+      const text = msg.content.filter(b => b.type === "text").map(b => b.text).join("").trim();
+      const sources = [];
+      msg.content.forEach(b => (b.type === "text" && b.citations || []).forEach(c => { if (c.url && !sources.some(s => s.url === c.url)) sources.push({ url: c.url, title: c.title }); }));
+      if (text) pushView({ role: "ai", text, sources });
+      save();
+      if (msg.stop_reason === "pause_turn") { showTyping(); continue; }
+      if (msg.stop_reason === "refusal") { pushView({ role: "err", text: "Pilot can't help with that request." }); break; }
+      if (msg.stop_reason !== "tool_use") break;
+      const calls = msg.content.filter(b => b.type === "tool_use");
+      const results = [];
+      for (const c of calls) {
+        let r;
+        try { r = await runPilotTool(c.name, c.input); } catch (e) { r = { result: { error: String(e && e.message || e) }, isError: true }; }
+        if (r.action) lines.push(r.action);
+        results.push({ type: "tool_result", tool_use_id: c.id, content: JSON.stringify(r.result), is_error: !!r.isError });
+      }
+      chat.messages.push({ role: "user", content: results });
+      save();
+      showTyping();
+    }
+  } catch (err) {
+    if (liveEl) liveEl.remove();
+    pushView({ role: "err", text: friendlyError(err), retry: true });
+  } finally {
+    pilotBusy = false;
+    const ty = $("#typing"); if (ty) ty.remove();
+    if (lines.length) {
+      pilotUndo = { id: undoId, state: before };
+      pushView({ role: "actions", lines, undoId });
+    }
+    if (!onPilot() && lines.length) toast("Pilot updated your plan");
+  }
+}
+
+/* ---------- Settings and help ---------- */
+function vHelp() {
+  $("#app").innerHTML = `${demoBanner()}<div class="page-head"><h1>Settings</h1></div>
+  <section class="card">
+    <h3>Your plan</h3>
+    <dl class="kv"><dt>Currency</dt><dd>Euro (EUR)</dd><dt>Week</dt><dd>Monday to Sunday</dd><dt>Time zone</dt><dd>${esc((S.profile.tz || DEFAULT_TZ).replace("_", " "))}</dd><dt>Language</dt><dd>English</dd></dl>
+  </section>
+  <section class="card" id="pilot-settings">
+    <div class="card-head"><span class="pilot-tag"><span class="orb">${ICONS.spark}</span>Pilot, your AI agent</span><span class="pill ${aiReady() ? "ok" : ""}">${aiReady() ? "On" : "Off"}</span></div>
+    <div class="segmented" role="tablist"><button role="tab" data-aimode="server" aria-selected="${aiMode() === "server"}">FinPilot server</button><button role="tab" data-aimode="key" aria-selected="${aiMode() === "key"}">My API key</button></div>
+    <form id="ai-form" class="stack" novalidate>
+      ${aiMode() === "key" ? `<label class="field" for="ai-key">Anthropic API key<span class="hint">Saved on this device only. Never included in backups.</span><input id="ai-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..." value="${esc(aiConf().apiKey || "")}"></label>`
+        : `<label class="field" for="ai-url">Server address<span class="hint">The FinPilot server keeps the API key safe, so customers don't need one.</span><input id="ai-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://finpilot-ai.example.workers.dev" value="${esc(aiServer())}"></label>`}
+      <span class="err" id="ai-err"></span>
+      <div class="row"><button class="btn sm" type="submit">Save</button><button class="btn sm secondary" type="button" id="ai-test">Test connection</button></div>
+    </form>
+    <div class="row"><button class="btn ghost sm" id="ai-clear-chat">Clear conversation</button><button class="btn ghost sm" id="ai-forget">Forget what Pilot learned${S.ai.memory.notes.length || S.ai.memory.city ? ` (${S.ai.memory.notes.length + (S.ai.memory.city ? 1 : 0)})` : ""}</button></div>
+    <p class="small muted">Pilot runs on Claude by Anthropic (${AI_MODEL}). When you message Pilot, your FinPilot numbers and your message are sent to Anthropic to get an answer. Daily numbers on Home are calculated by the app itself, not by AI.</p>
+  </section>
+  <section class="card">
+    <h3>Appearance</h3>
+    <div class="chips" role="group">${[["system", "Match my phone"], ["light", "Light"], ["dark", "Dark"]].map(([k, l]) => `<button class="chip" data-theme-pick="${k}" aria-pressed="${(S.prefs.theme || "system") === k}">${l}</button>`).join("")}</div>
+  </section>
+  <section class="card">
+    <h3>Reminders</h3>
+    <label class="switch" for="rem"><span>Weekly check-in reminder<br><span class="small muted">A nudge on Sunday evening to review your week.</span></span><input type="checkbox" id="rem" ${S.prefs.reminders ? "checked" : ""}></label>
+    <p class="small muted">This prototype saves your choice. Sending reminders comes with accounts in the pilot version.</p>
+  </section>
+  <section class="card">
+    <h3>How the numbers work</h3>
+    <p><b>Left this week</b> = weekly limit − purchases in that category this week + refunds recorded in that category this week. Weeks run Monday to Sunday on ${esc((S.profile.tz || DEFAULT_TZ).replace("_", " "))} time.</p>
+    <p><b>Overspending</b> is shown as a negative amount. FinPilot only suggests a spending plan while money is left.</p>
+    <p><b>The suggestion</b> follows a fixed rule: when food money is left, it proposes a cap for your next shop that keeps at least €1 spare, rounded down to a multiple of €5. It's calculated by the app, not by AI, and never uses bank data.</p>
+    <p><b>Corrections.</b> Editing an amount or date recalculates the week and month it touches. A refund adds money back in the week of the refund date. Past weeks keep their own limits.</p>
+    <p><b>Bills</b> count once. A payment linked to a planned bill replaces that bill's reserve.</p>
+    <p><b>Savings goals</b> show what you've marked as saved. FinPilot doesn't move money.</p>
+  </section>
+  <section class="card">
+    <h3>Your data</h3>
+    <p class="small muted">Everything is stored on this device only. The only time data leaves it is when you message Pilot. Clearing your browser data or uninstalling removes it, so make a backup now and then.</p>
+    <p class="small"><b>Last backup:</b> ${S.prefs.lastBackup ? esc(fmtDay(S.prefs.lastBackup, { year: "numeric" })) : "never"}</p>
+    <div class="row"><button class="btn sm secondary" id="export-btn">Back up my data</button><button class="btn sm secondary" id="restore-btn">Restore a backup</button>${S.isDemo ? `<button class="btn sm secondary" data-act="reset-demo">Reset demo</button>` : ""}<button class="btn sm danger-outline" id="wipe-btn">Delete all my data</button></div>
+    <div id="export-box"></div><div id="restore-box"></div>
+  </section>
+  <p class="small muted">FinPilot prototype · working name · for students managing money independently.</p>`;
+  document.querySelectorAll("[data-aimode]").forEach(b => b.onclick = () => { setAiConf(Object.assign(aiConf(), { mode: b.dataset.aimode })); vHelp(); });
+  $("#ai-form").onsubmit = e => {
+    e.preventDefault(); const c = aiConf();
+    if (aiMode() === "key") { const k = $("#ai-key").value.trim(); if (k && !/^sk-ant-/.test(k)) { $("#ai-err").textContent = "An Anthropic API key starts with sk-ant-."; return; } c.apiKey = k; }
+    else { const u = $("#ai-url").value.trim(); if (u && !/^https:\/\/[^\s]+$/.test(u)) { $("#ai-err").textContent = "Use the full https:// address."; return; } c.serverUrl = u; }
+    c.mode = aiMode(); setAiConf(c); toast(aiReady() ? "Pilot is on" : "Saved"); vHelp();
+  };
+  $("#ai-test").onclick = async () => {
+    const b = $("#ai-test"); b.disabled = true; b.textContent = "Testing…"; $("#ai-err").textContent = "";
+    try {
+      if (!aiReady()) throw new Error("Save a key or server address first.");
+      const client = await aiClient();
+      await client.messages.create({ model: AI_MODEL, max_tokens: 256, output_config: { effort: "low" }, messages: [{ role: "user", content: "Reply with the single word OK." }] });
+      toast("Pilot is connected");
+    } catch (err) { $("#ai-err").textContent = friendlyError(err); }
+    b.disabled = false; b.textContent = "Test connection";
+  };
+  $("#ai-clear-chat").onclick = () => { S.ai.chat = { messages: [], view: [] }; pilotUndo = null; save(); toast("Conversation cleared"); };
+  $("#ai-forget").onclick = () => { S.ai.memory = { city: "", notes: [] }; save(); toast("Pilot forgot what it learned"); vHelp(); };
+  document.querySelectorAll("[data-theme-pick]").forEach(b => b.onclick = () => { S.prefs.theme = b.dataset.themePick; save(); applyTheme(); vHelp(); });
+  $("#rem").onchange = e => { S.prefs.reminders = e.target.checked; save(); toast(e.target.checked ? "Reminder preference saved" : "Reminders off"); };
+  $("#restore-btn").onclick = () => { $("#export-box").innerHTML = ""; $("#restore-box").innerHTML = restoreHtml(); bindRestore(); };
+  $("#export-btn").onclick = () => {
+    S.prefs.lastBackup = today(); save();
+    const json = JSON.stringify(Object.assign({}, S, { ai: { memory: S.ai.memory, chat: { messages: [], view: [] } } }), null, 2);
+    $("#restore-box").innerHTML = "";
+    $("#export-box").innerHTML = `<div class="stack" style="margin-top:8px">${window.top === window ? `<button class="btn sm" id="dl-btn">Save backup file</button>` : ""}<label class="field" for="export-text">${window.top === window ? "Or copy" : "Copy"} this text somewhere safe, like a note to yourself<textarea id="export-text" class="export" readonly></textarea></label><button class="btn sm secondary" id="copy-btn">Copy to clipboard</button></div>`;
+    $("#export-text").value = json;
+    if ($("#dl-btn")) $("#dl-btn").onclick = () => {
+      try {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+        a.download = "finpilot-backup-" + today() + ".json";
+        document.body.appendChild(a); a.click(); a.remove();
+        toast("Backup file saved to your downloads");
+      } catch (e) { toast("Saving a file isn't allowed here. Copy the text instead."); }
+    };
+    $("#copy-btn").onclick = () => {
+      const ta = $("#export-text");
+      const fallback = () => { ta.focus(); ta.select(); toast("Text selected. Copy it with your keyboard or long-press."); };
+      try { navigator.clipboard.writeText(json).then(() => toast("Copied"), fallback); } catch (e) { fallback(); }
+    };
+  };
+  $("#wipe-btn").onclick = async () => {
+    if (!(await confirmSheet({ title: "Delete all your data?", body: "Your plan, expenses, goal and settings are removed from this browser. This can't be undone.", confirm: "Delete everything", danger: true }))) return;
+    S = blankState();
+    try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(AI_KEY); } catch (e) {}
+    toast("All data deleted"); go("welcome");
+  };
+  bindCommon();
+}
+
+/* ---------- Restore ---------- */
+function restoreHtml() {
+  return `<div class="stack" style="margin-top:8px">
+    <label class="field" for="restore-file">Choose a FinPilot backup file<input type="file" id="restore-file" accept=".json,application/json"></label>
+    <label class="field" for="restore-text">Or paste the backup text<textarea id="restore-text" class="export" placeholder='{"version":1, ...}'></textarea></label>
+    <span class="err" id="restore-err"></span>
+    <button class="btn sm" id="restore-go">Restore</button></div>`;
+}
+function bindRestore() {
+  $("#restore-file").onchange = e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const rd = new FileReader(); rd.onload = () => { $("#restore-text").value = String(rd.result || ""); }; rd.readAsText(f);
+  };
+  $("#restore-go").onclick = async () => {
+    let data;
+    try { data = JSON.parse($("#restore-text").value); } catch (e) { $("#restore-err").textContent = "That isn't a FinPilot backup. Choose the file again or paste all of the text."; return; }
+    if (!data || data.version !== 1 || !Array.isArray(data.entries) || typeof data.limits !== "object") { $("#restore-err").textContent = "That isn't a FinPilot backup. Choose the file again or paste all of the text."; return; }
+    if (S.onboarded && !(await confirmSheet({ title: "Replace your current data?", body: `The backup has ${data.entries.length} entries. What's on this device now is replaced.`, confirm: "Restore" }))) return;
+    const base = blankState();
+    S = Object.assign(base, data, { prefs: Object.assign(base.prefs, data.prefs || {}), lesson: Object.assign(base.lesson, data.lesson || {}), plan: Object.assign(base.plan, data.plan || {}) });
+    ensureAi();
+    save(); toast(`Restored ${data.entries.length} entries`); go("home");
+  };
+}
+
+/* ---------- Installable app (only where it's hosted on its own site) ---------- */
+function setupInstall() {
+  try {
+    if (window.top !== window || !/^https?:$/.test(location.protocol)) return;
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  } catch (e) {}
+}
+
+// Test hook: lets automated checks read state without touching the UI.
+window.FinPilot = { state: () => S, parseAmount, weekStart, monthPlan, weekCat, insights, runPilotTool, pilotSnapshot, md };
+function applyTheme() { const t = S.prefs && S.prefs.theme; if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+applyTheme();
+route();
+setupInstall();
+})();
+</script>
+
+</body>
+</html>
