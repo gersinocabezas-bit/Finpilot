@@ -42,20 +42,23 @@ base_meta = '''<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="FinPilot: know what you can spend today, with Pilot, your AI money agent.">
 '''
+ICONV = hashlib.sha1(open(os.path.join(ROOT, "brand", "icon-1024.png"), "rb").read()).hexdigest()[:8]
+pwa_meta_icon = ICONV
 # 1) Single file: SDK inlined so it works when opened straight from the phone or computer.
 single = page(base_meta, "<script>" + sdk.replace("</script", "<\\/script") + "</script>\n")
 open(os.path.join(out, "finpilot.html"), "w", encoding="utf-8").write(single)
 
 # 2) Installable app: SDK as its own cached file, loaded only when Pilot is opened.
 pwa_meta = base_meta + '''<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png?v=ICONV" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=ICONV">
+<link rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon.png?v=ICONV">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FinPilot">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 '''
-html = page(pwa_meta, "")
+html = page(pwa_meta.replace("ICONV", ICONV), "")
 open(os.path.join(inst, "index.html"), "w", encoding="utf-8").write(html)
 shutil.copyfile(args.sdk, os.path.join(inst, "anthropic-sdk.js"))
 json.dump({
@@ -64,9 +67,9 @@ json.dump({
   "start_url": "./#home", "scope": "./", "display": "standalone", "orientation": "portrait",
   "background_color": "#08161C", "theme_color": "#F4F7F6", "lang": "en",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "icon-192.png?v=" + ICONV, "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png?v=" + ICONV, "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png?v=" + ICONV, "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }, open(os.path.join(inst, "manifest.webmanifest"), "w"), indent=2)
 ver = hashlib.sha1((html + sdk).encode()).hexdigest()[:10]
